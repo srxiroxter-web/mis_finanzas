@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Index.html v16 — Control de tarjeta de crédito + Patrimonio e inversiones (Dark Fintech, mobile first) -->
+<!-- Index.html v12 — Control de tarjeta de crédito + Patrimonio e inversiones (Dark Fintech, mobile first) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -57,8 +57,6 @@
   .cfm { margin:8px 0 4px; padding:12px; border-radius:14px; border:1px solid rgba(248,113,113,.45); background:rgba(248,113,113,.07); }
   .anu { opacity:.55; } .anu .tabular-nums { text-decoration:line-through; }
   .mv.tap:active { background:rgba(56,189,248,.08); }
-  .rg-h { cursor:pointer; border-radius:10px; transition:background-color .2s ease; }
-  .rg-h:active { background:rgba(56,189,248,.08); }
   .sec { display:block; width:100%; border:1px solid #334155; border-radius:12px; padding:12px; font-size:14px; color:#F1F5F9; text-align:center; }
   .sec[disabled], .sbtn[disabled] { opacity:.6; }
   .pv { background:#0F172A; border-radius:10px; padding:8px 10px; font-size:12px; color:#94A3B8; margin-top:8px; min-height:34px; }
@@ -337,9 +335,8 @@
   #a-paid { transition: background-color .22s ease; }
   #a-paid-k { transition: left .22s cubic-bezier(.2,.8,.2,1), background-color .22s ease; }
   .fc-proj { position: absolute; top: 0; }
-  .badge.blink { animation: pend 1.4s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) {
-    .row-out, .exp-in, .exp-out, .swap-in, .badge.blink { animation: none !important; }
+    .row-out, .exp-in, .exp-out, .swap-in { animation: none !important; }
   }
 </style>
 </head>
@@ -404,16 +401,6 @@
       <div id="pp-hero"></div>
       <div class="lbl mb-2">Persona</div>
       <div id="pp-per" class="mb-1"></div>
-      <div id="pp-sq" class="hidden mt-2 mb-1">
-        <div class="sq">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="pp-q" type="text" placeholder="Razón, categoría o monto" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar en el registro de pagos">
-          <button id="pp-qx" class="hidden" data-act="regqclear" aria-label="Borrar búsqueda" style="flex:none;color:#94A3B8;padding:0 2px">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
-        </div>
-        <div id="pp-st" class="mt-2"></div>
-      </div>
       <div id="pp-pw">
         <div class="lbl mb-2">Período facturado</div>
         <div id="pp-chips" class="mb-1"></div>
@@ -569,8 +556,9 @@
     <div class="mb-3 mt-1"><div class="lbl mb-1">Fecha</div><input id="i-fecha" class="fld" type="date" aria-label="Fecha"></div>
 
     <div id="i-etf-w" class="card hidden">
-      <div class="font-medium text-[14px]">Solo se guarda el monto</div>
-      <div class="lbl mt-1" style="line-height:1.45">El aporte se suma al mes en tu hoja ETF y aparece como «Pendiente de XTB» hasta que pegues el archivo nuevo de XTB. Las cuotas y los valores los calcula tu hoja «Inversiones».</div>
+      <div class="font-medium text-[14px]">¿Cambiaron tus cuotas de ETF?</div>
+      <div class="lbl mt-1 mb-3" style="line-height:1.45">Anota las cuotas totales que tienes ahora, sobre todo cuando el plan compra o rebalancea. Ya vienen con las últimas; si no cambiaron, déjalas así.</div>
+      <div id="i-cuotas"></div>
     </div>
 
     <div class="mb-3" style="background:#1E293B;border:1px dashed #475569;border-radius:12px;padding:10px 12px">
@@ -661,7 +649,7 @@
     data: null, raw: '', view: 'resumen', mainErr: '',
     mode: 'todo', from: '', to: '', person: 'Todos',
     movF: 'todos', movN: 30,
-    ppPerson: 'Todos', pSel: new Set(), ppMode: 'pend', regN: 12, showAnu: false, regOpen: {}, regQ: '', regSt: 'todos',
+    ppPerson: 'Todos', pSel: new Set(), ppMode: 'pend', regN: 12, showAnu: false,
     chartN: 6, chartSel: null,
     catsOpen: false, topN: 10,
     q: '', qf: 'both', qN: 4, qHits: 0,
@@ -671,7 +659,6 @@
     cut: 20, cupo: 0,
     inv: null, invRaw: '', invErr: '', invBusy: false,
     invAll: false, invChartN: 6, invSel: null,
-    invF: 'todo', etfOpen: '', coopOpen: '', vendOpen: false, twrHelp: false, resAll: false, ctlAll: false, ieN: 6, ieSel: null, ieMode: 'mes',
     pat: null, patRaw: '', patErr: '', patBusy: false, patLast: 0, invLast: 0, authed: false,
     patOpen: '', patN: 6, patSel: null, etfN: 6, etfSel: null, debtOpen: false, movAll: false,
     userRole: 'admin', pend: {}, catsClosing: false, qHad: false
@@ -776,7 +763,7 @@
     if (document.documentElement) document.documentElement.classList.toggle('lock', on);
   }
 
-  var CK_DASH = 'mf-cache-dash-v1', CK_INV = 'mf-cache-inv-v3', CK_PAT = 'mf-cache-pat-v1';
+  var CK_DASH = 'mf-cache-dash-v1', CK_INV = 'mf-cache-inv-v2', CK_PAT = 'mf-cache-pat-v1';
   function cacheGet(k) { try { return window.localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function cachePut(k, raw) { try { if (raw && raw.length < 2500000) window.localStorage.setItem(k, raw); } catch (e) {} }
 
@@ -1258,14 +1245,6 @@
     }).join('');
   }
 
-  function hid(str) { var h = 0, i; for (i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-
-  function renderRegSt() {
-    $('pp-st').innerHTML = [['todos', 'Todos'], ['pend', 'Pendientes'], ['pag', 'Pagados']].map(function (o) {
-      return '<button class="chip ' + (S.regSt === o[0] ? 'on' : '') + '" data-act="regst" data-v="' + o[0] + '">' + o[1] + '</button>';
-    }).join('');
-  }
-
   function renderReg(animate) {
     var d = S.data; if (!d) return;
     var oneP = S.ppPerson !== 'Todos';
@@ -1278,37 +1257,21 @@
       if (!g) { g = byKey[k] = { k: k, x: x, items: [] }; groups.push(g); }
       g.items.push(x);
     });
-    var rowsByKey = {};
-    d.rows.forEach(function (r) { if (r.neg) return; var k = gastoKey(r); if (!rowsByKey[k]) rowsByKey[k] = r; });
     groups.forEach(function (g) {
       g.items.sort(function (a, b) { return a.fp < b.fp ? -1 : a.fp > b.fp ? 1 : a.i - b.i; });
       g.last = g.items[g.items.length - 1];
       g.act = g.items.filter(function (x) { return !x.anu; });
-      g.row = rowsByKey[g.k] || null;
+      g.row = d.rows.filter(function (r) { return !r.neg && gastoKey(r) === g.k; })[0] || null;
       g.p = g.row ? g.row.p : (g.act.length ? g.act[g.act.length - 1].pa : 0);
       g.prior = Math.max(0, Math.round(g.p - sum(g.act, function (x) { return x.m; })));
       g.r = Math.max(0, Math.round(g.x.g - g.p));
     });
-    var totalG = groups.length;
-    var toks = qNorm(S.regQ).split(' ').filter(Boolean);
-    if (S.regSt === 'pend') groups = groups.filter(function (g) { return g.r > 0; });
-    else if (S.regSt === 'pag') groups = groups.filter(function (g) { return g.r === 0; });
-    if (toks.length) groups = groups.filter(function (g) {
-      var x = g.x, hay = qNorm([x.rz, x.cat, x.per, x.fd, fmtDate(x.fd), x.g, fmt(x.g)].join(' '));
-      return toks.every(function (t) { return hay.indexOf(t) >= 0; });
-    });
-    var filtered = toks.length > 0 || S.regSt !== 'todos';
-    var auto = toks.length > 0 && groups.length <= 2;
     groups.sort(function (a, b) { return a.last.fp < b.last.fp ? 1 : a.last.fp > b.last.fp ? -1 : b.last.i - a.last.i; });
     var shown = groups.slice(0, S.regN);
     var abonado = sum(groups, function (g) { return sum(g.act, function (x) { return x.m; }); });
     var html;
     var chipAnu = nAnu ? '<button class="chip ' + (S.showAnu ? 'on' : '') + '" data-act="regshow">Mostrar anulados (' + nAnu + ')</button>' : '';
-    if (!groups.length && totalG && filtered) {
-      html = chipAnu + '<div class="card"><div class="font-medium">No encontré gastos con ese filtro</div>' +
-        '<div class="lbl mt-1">Prueba con otra palabra (razón, categoría, persona o monto) o cambia el estado.</div>' +
-        (toks.length ? '<button type="button" class="more" data-act="regqclear">Borrar búsqueda</button>' : '') + '</div>';
-    } else if (!groups.length && nAnu) {
+    if (!groups.length && nAnu) {
       html = chipAnu + '<div class="card"><div class="font-medium">Todos los movimientos' + (oneP ? ' de ' + esc(S.ppPerson) : '') + ' están anulados</div>' +
         '<div class="lbl mt-1">No hay pagos activos en el registro. Toca «Mostrar anulados» para verlos tachados.</div></div>';
     } else if (!groups.length) {
@@ -1316,33 +1279,26 @@
         '<div class="lbl mt-1">Desde ahora, cada pago o abono que hagas queda anotado aquí con su fecha: ' +
         'el día de la compra, cada abono y cuándo se completó. Los pagos que ya tenían tus gastos antes de esta función aparecen como «Antes del registro».</div></div>';
     } else {
-      html = '<div class="card"><div class="lbl">' + (filtered ? 'Abonado en los resultados' : 'Abonado según el registro') + (oneP ? ' · ' + esc(S.ppPerson) : '') + '</div>' +
+      html = '<div class="card"><div class="lbl">Abonado según el registro' + (oneP ? ' · ' + esc(S.ppPerson) : '') + '</div>' +
         '<div class="text-[28px] leading-tight font-semibold tabular-nums c-ok">' + fmt(abonado) + '</div>' +
-        '<div class="lbl mt-1">' + groups.length + (filtered ? ' de ' + totalG : '') + (groups.length === 1 && !filtered ? ' gasto con movimientos' : ' gastos con movimientos') + '</div></div>' +
+        '<div class="lbl mt-1">' + groups.length + (groups.length === 1 ? ' gasto con movimientos' : ' gastos con movimientos') + '</div></div>' +
         chipAnu +
-        '<div class="lbl mb-2">Toca un gasto para ver todos sus abonos' + (S.userRole === 'admin' ? '; ahí mismo puedes abonar o corregir' : '') + '</div>' +
+        '<div class="lbl mb-2">' + (S.userRole === 'admin' ? 'Toca un gasto para abonar, pagar o corregir' : 'Historial de abonos por gasto') + '</div>' +
         '<div class="card" style="padding-top:2px;padding-bottom:2px">' + shown.map(function (g) {
-          var x = g.x, pend = g.r > 0, open = S.regOpen[g.k] !== undefined ? !!S.regOpen[g.k] : auto, adm = S.userRole === 'admin' && g.row, nm = g.act.length;
-          var det = '';
-          if (open) {
-            det = '<div data-xp="reg-' + hid(g.k) + '" class="' + (S.pend.regOpen === g.k ? 'exp-in' : '') + '" style="margin-top:6px;border-top:1px solid rgba(111,145,194,.2);padding-top:6px">' +
-              '<div style="border-left:2px solid #334155;margin:4px 0 2px 2px;padding-left:10px">' +
-                (g.prior > 0 ? '<div class="flex justify-between gap-3 mt-1 text-[13px]"><span class="lbl">Antes del registro</span><span class="tabular-nums c-ok">+' + fmt(g.prior) + '</span></div>' : '') +
-                g.items.map(function (y) { return movLine(y); }).join('') +
-              '</div>' +
-              (adm ? '<button type="button" class="sec" style="margin:10px 0 2px" data-act="payopen" data-n="' + g.row.n + '">Abonar, pagar o corregir</button>' : '') + '</div>';
-          }
-          return '<div class="mv"><div class="rg-h" data-act="regopen" data-k="' + esc(g.k) + '" role="button" tabindex="0" aria-expanded="' + open + '">' +
+          var x = g.x, pend = g.r > 0, tap = S.userRole === 'admin' && g.row;
+          return '<div class="mv' + (tap ? ' tap' : '') + '"' + (tap ? ' data-act="payopen" data-n="' + g.row.n + '"' : '') + '>' +
             '<div class="flex justify-between gap-3"><span class="font-medium min-w-0 break-words">' + esc(x.rz || 'Sin detalle') + '</span><span class="font-medium tabular-nums">' + fmt(x.g) + '</span></div>' +
             '<div class="flex justify-between gap-3 mt-0.5"><span class="lbl min-w-0 break-words">' + [x.per || 'Sin persona', x.cat || 'Sin categoría', 'compra ' + fmtDate(x.fd)].map(esc).join(' · ') + '</span>' +
             '<span class="badge ' + (pend ? 'b-p' : 'b-g') + '">' + (pend ? 'PENDIENTE' : 'PAGADO') + '</span></div>' +
-            '<div class="lbl mt-1">Pagado ' + fmt(g.p) + ' de ' + fmt(x.g) + (pend ? ' · Restante ' + fmt(g.r) : '') + ' · ' + (g.prior > 0 ? 'con registro anterior' : nm + (nm === 1 ? ' movimiento' : ' movimientos')) + '</div>' +
-            chev(open) + '</div>' + det + '</div>';
+            '<div style="border-left:2px solid #334155;margin:8px 0 2px 2px;padding-left:10px">' +
+              (g.prior > 0 ? '<div class="flex justify-between gap-3 mt-1 text-[13px]"><span class="lbl">Antes del registro</span><span class="tabular-nums c-ok">+' + fmt(g.prior) + '</span></div>' : '') +
+              g.items.map(function (x) { return movLine(x); }).join('') +
+            '</div>' +
+            '<div class="lbl mt-1">Pagado ' + fmt(g.p) + ' de ' + fmt(x.g) + (pend ? ' · Restante ' + fmt(g.r) : '') + '</div></div>';
         }).join('') + '</div>';
       if (groups.length > shown.length) html += '<button class="more" data-act="regmore">Cargar más (' + (groups.length - shown.length) + ' restantes)</button>';
     }
     $('pp-reg').innerHTML = html;
-    S.pend.regOpen = null;
     if (animate) staggerIn($('pp-reg'), '.card, .mv', 25, 40);
   }
 
@@ -1352,9 +1308,7 @@
     var regMode = S.ppMode === 'reg';
     ['pp-hero', 'pp-pw', 'pp-list', 'chart'].forEach(function (id) { $(id).classList.toggle('hidden', regMode); });
     $('pp-reg').classList.toggle('hidden', !regMode);
-    $('pp-sq').classList.toggle('hidden', !regMode);
     if (regMode) {
-      renderRegSt();
       $('pp-per').innerHTML = ['Todos'].concat(d.persons).map(function (p) {
         return '<button class="chip ' + (S.ppPerson === p ? 'on' : '') + '" data-act="ppper" data-v="' + esc(p) + '">' + esc(p) + '</button>';
       }).join('');
@@ -1503,7 +1457,7 @@
     S.dnSig[kind] = sig;
     var R = 70, C = 2 * Math.PI * R, gap = segs.length > 1 ? 4 : 0, acc = 0, ring = '', legend = '';
     segs.forEach(function (sg, i) {
-      var f = base > 0 ? sg.v / base : 0, col = sg.c || PAL[i % PAL.length];
+      var f = base > 0 ? sg.v / base : 0, col = PAL[i % PAL.length];
       var len = Math.max(1, f * C - gap);
       ring += '<circle data-act="dsel" data-k="' + kind + '" data-v="' + i + '" data-i="' + i + '" cx="100" cy="100" r="' + R + '" fill="none" stroke="' + col +
         '" stroke-width="' + (i === sel ? 24 : 16) + '" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) +
@@ -2011,7 +1965,7 @@
     list.forEach(function (x, i) {
       if ((n - 1 - i) % step === 0) {
         var anchor = n > 1 && i === n - 1 ? 'end' : (n > 1 && i === 0 ? 'start' : 'middle');
-        s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 7) + '" font-size="10" fill="#94A3B8" text-anchor="' + anchor + '">' + (o.lab ? o.lab(x) : pkShort(x.m)) + '</text>';
+        s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 7) + '" font-size="10" fill="#94A3B8" text-anchor="' + anchor + '">' + pkShort(x.m) + '</text>';
       }
     });
     s += '</g>';
@@ -2038,26 +1992,19 @@
     return h + '<div class="lbl mt-1">Es la suma de lo que has aportado a cada cuenta.</div>';
   }
 
-  function etfDetailHTML(e, short) {
-    var h = short ? '' : '<div class="lbl mb-2" style="line-height:1.45">' + esc(e.desc || '') + '</div>';
-    h += '<div class="tile mb-1"><div class="flex justify-between text-[13px]"><span class="lbl">Ganancia total</span><span class="tabular-nums font-medium">' + gainTxt(e) + '</span></div>' +
-      '<div class="flex justify-between text-[13px] mt-1"><span class="lbl">Aportado por ti' + (e.desde ? ' (desde el ' + fmtDate(e.desde) + ')' : '') + '</span><span class="tabular-nums">' + fmt(e.invertido) + '</span></div>' +
-      (e.xtb && e.caja ? '<div class="flex justify-between text-[13px] mt-1"><span class="lbl">En ETF · en caja</span><span class="tabular-nums">' + fmt(e.etfValor) + ' · ' + fmt(e.caja) + '</span></div>' : '') + '</div>';
+  function etfDetailHTML(e) {
+    var h = '<div class="lbl mb-2" style="line-height:1.45">' + esc(e.desc || '') + '</div>' +
+      '<div class="tile mb-1"><div class="flex justify-between text-[13px]"><span class="lbl">Ganancia total</span><span class="tabular-nums font-medium">' + gainTxt(e) + '</span></div>' +
+      '<div class="flex justify-between text-[13px] mt-1"><span class="lbl">Aportado por ti' + (e.desde ? ' (desde el ' + fmtDate(e.desde) + ')' : '') + '</span><span class="tabular-nums">' + fmt(e.invertido) + '</span></div></div>';
     var tot = sum(e.items, function (i) { return i.valor || 0; });
     e.items.forEach(function (it, i) {
       var hasV = it.valor !== null && it.valor !== undefined;
-      if (short) {
-        h += '<div class="mv"><div class="flex justify-between gap-2"><div class="min-w-0"><div class="text-[14px] font-medium break-words"><span style="color:' + PAL[i % PAL.length] + '">●</span> ' + esc(it.name) + '</div>' +
-          '<div class="lbl">' + esc(it.t) + (hasV && tot > 0 ? ' · ' + fmtP(it.valor / tot * 100) + ' % de tus ETF' : '') + '</div></div>' +
-          (hasV ? '<div class="tabular-nums font-semibold">' + fmt(it.valor) + '</div>' : '') + '</div></div>';
-        return;
-      }
       h += '<div class="mv"><div class="flex justify-between gap-2"><div class="min-w-0"><div class="text-[14px] font-medium break-words"><span style="color:' + PAL[i % PAL.length] + '">●</span> ' + esc(it.name) + '</div>' +
         '<div class="lbl">' + esc(it.t) + ' · ' + fmtQ(it.cuotas) + ' cuotas' + (hasV && tot > 0 ? ' · ' + fmtP(it.valor / tot * 100) + ' % de tus ETF' : '') + '</div></div>' +
         (hasV ? '<div class="tabular-nums font-semibold">' + fmt(it.valor) + '</div>' : '') + '</div>' +
         (it.desc ? '<div class="lbl mt-1" style="line-height:1.45">' + esc(it.desc) + '</div>' : '') + '</div>';
     });
-    return h + '<div class="lbl mt-1">' + (e.xtb ? 'Valor de tu cuenta de XTB con precios y dólar de Google.' : 'El valor se calcula solo en tu hoja ETF: cuotas × precio × dólar.') + (e.fecha ? ' Dato del ' + fmtDate(e.fecha) + '.' : '') + '</div>';
+    return h + '<div class="lbl mt-1">El valor se calcula solo en tu hoja ETF: cuotas × precio × dólar.' + (e.fecha ? ' Dato del ' + fmtDate(e.fecha) + '.' : '') + '</div>';
   }
 
   function coopDetailHTML(c) {
@@ -2144,14 +2091,13 @@
     groups.forEach(function (g) {
       var open = S.patOpen === g.k, pctG = d.total > 0 ? g.v / d.total * 100 : 0, det = '';
       if (open) {
-        det = g.k === 'fondo' ? fondoDetailHTML(d.fondo) : g.k === 'etf' ? (d.etf ? etfDetailHTML(d.etf, true) : '<div class="lbl">Sin datos de ETF.</div>') : coopDetailHTML(d.coop);
+        det = g.k === 'fondo' ? fondoDetailHTML(d.fondo) : g.k === 'etf' ? (d.etf ? etfDetailHTML(d.etf) : '<div class="lbl">Sin datos de ETF.</div>') : coopDetailHTML(d.coop);
       }
       gh += '<div class="card"><div class="tap" data-act="patgrp" data-v="' + g.k + '" style="cursor:pointer">' +
         '<div class="flex justify-between items-start gap-2"><div class="min-w-0"><div class="text-[14px] font-medium">' + esc(g.name) + '</div><div class="lbl break-words">' + (g.k === 'etf' ? g.sub : esc(g.sub)) + '</div></div>' +
         '<div class="text-right" style="flex:none"><div class="text-[18px] font-semibold tabular-nums">' + fmt(g.v) + '</div><div class="lbl">' + fmtP(pctG) + ' % del total</div></div></div>' +
         '<div class="flex items-center justify-center mt-1" style="color:#8198bb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transition:transform .25s ease;transform:rotate(' + (open ? 180 : 0) + 'deg)"><path d="M6 9l6 6 6-6"/></svg></div></div>' +
-        (open ? '<div class="' + (S.pend.patOpen === g.k ? 'exp-in' : '') + '" style="margin-top:4px;border-top:1px solid rgba(111,145,194,.2);padding-top:8px">' + det +
-          ((g.k === 'etf' && d.etf) || g.k === 'coop' ? '<button type="button" class="more" style="margin-top:6px" data-act="patgo" data-v="' + g.k + '">Ver detalles →</button>' : '') + '</div>' : '') + '</div>';
+        (open ? '<div class="' + (S.pend.patOpen === g.k ? 'exp-in' : '') + '" style="margin-top:4px;border-top:1px solid rgba(111,145,194,.2);padding-top:8px">' + det + '</div>' : '') + '</div>';
     });
     S.pend.patOpen = null;
 
@@ -2205,304 +2151,6 @@
     if (etfc && etfc.ch.ck.anim) chartPlay(el, etfc.id, etfc.ch.W, etfc.n);
   }
 
-  /* ===================== Inversiones v15: Todo · ETF · Coopeuch ===================== */
-  var ETF_C = '#A78BFA', COOP_C = '#34D399', COOP_PAL = ['#34D399', '#6EE7B7', '#10B981', '#2DD4BF'];
-
-  function fmt2(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
-  function sp2(x) { return (x > 0 ? '+' : (x < 0 ? '−' : '')) + Math.abs(x).toFixed(2).replace('.', ','); }
-  function chev(open) {
-    return '<div class="flex items-center justify-center mt-1" style="color:#8198bb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transition:transform .25s ease;transform:rotate(' + (open ? 180 : 0) + 'deg)"><path d="M6 9l6 6 6-6"/></svg></div>';
-  }
-  function kv(label, val, cls) {
-    return '<div class="flex justify-between gap-3 text-[13px] py-1"><span class="lbl">' + label + '</span><span class="tabular-nums text-right ' + (cls || '') + '">' + val + '</span></div>';
-  }
-  /* Abre o cierra un desplegable: al cerrar, primero se pliega con animación y después se redibuja. */
-  function togglePanel(id, fn) {
-    var p = null;
-    try { p = document.querySelector('[data-xp="' + id + '"]'); } catch (e) {}
-    if (p && !RM) {
-      p.classList.remove('exp-in'); p.classList.add('exp-out');
-      window.setTimeout(fn, 220);
-    } else fn();
-  }
-
-  function monthsOf(rows, curM) {
-    var agg = {};
-    rows.forEach(function (r) { agg[r.m] = (agg[r.m] || 0) + r.a; });
-    var keys = Object.keys(agg).sort();
-    if (!keys.length) return [];
-    var minM = keys[0], maxM = keys[keys.length - 1];
-    if (curM > maxM) maxM = curM;
-    var ms = [], k = minM, guard = 0, run = 0;
-    while (k <= maxM && guard++ < 600) {
-      var a = agg[k] || 0; run += a;
-      ms.push({ m: k, a: a, acc: run });
-      k = pkAdd(k, 1);
-    }
-    return ms;
-  }
-
-  function invChips() {
-    return '<div class="mb-2" id="inv-chips">' + [['todo', 'Todo'], ['etf', 'ETF'], ['coop', 'Coopeuch']].map(function (o) {
-      return '<button class="chip ' + (S.invF === o[0] ? 'on' : '') + '" data-act="invf" data-v="' + o[0] + '">' + o[1] + '</button>';
-    }).join('') + '</div>';
-  }
-
-  /* Avisos: solo aparecen si algo falla (si todo cuadra no se muestra nada). */
-  function invWarn(d, view) {
-    var h = '';
-    if (view !== 'coop') {
-      if (d.xtbErr) h += '<div class="card"><div class="font-medium mb-1 c-warn">No pude leer la hoja «Inversiones»</div><div class="lbl" style="white-space:pre-wrap">' + esc(d.xtbErr) + '</div><div class="lbl mt-1">Mientras tanto muestro la hoja ETF de siempre.</div></div>';
-      else if (d.etfErr && !d.xtb) h += '<div class="card"><div class="font-medium mb-1 c-warn">No pude leer la hoja ETF</div><div class="lbl" style="white-space:pre-wrap">' + esc(d.etfErr) + '</div></div>';
-      var bad = d.xtb ? d.xtb.chequeos.filter(function (c) { return !c.ok; }) : [];
-      if (bad.length) {
-        h += '<div class="card" style="border-color:rgba(255,208,120,.55) !important"><div class="font-medium c-warn">Revisa tu hoja de inversiones</div>' +
-          bad.map(function (c) { return '<div class="text-[13px] mt-2"><div class="font-medium">' + esc(c.t) + '</div><div class="lbl" style="line-height:1.4">' + esc(c.msg) + '</div></div>'; }).join('') + '</div>';
-      }
-    }
-    return h;
-  }
-
-  function monthlyCard(ms, title, cls) {
-    var desc = ms.slice().reverse();
-    var shownM = S.invAll ? desc : desc.slice(0, 4);
-    return '<div class="card" style="padding-top:12px;padding-bottom:2px">' +
-      '<div class="flex justify-between items-center"><span class="font-semibold text-[15px]">' + title + '</span><span class="lbl">Aporte · Acumulado</span></div>' +
-      shownM.map(function (x) {
-        return '<div class="mv ' + cls + '"><div class="flex justify-between gap-3"><span>' + pkLabel(x.m) + '</span>' +
-          '<span class="tabular-nums"><span class="' + (x.a > 0 ? 'c-ok' : 'lbl') + '">' + (x.a > 0 ? '+' : '') + fmt(x.a) + '</span> <span class="lbl">· ' + fmt(x.acc) + '</span></span></div></div>';
-      }).join('') +
-      (desc.length > 4 ? '<button class="more" data-act="invall">' + (S.invAll ? 'Ver menos' : 'Ver todos los meses') + '</button>' : '') +
-    '</div>';
-  }
-
-  function accChart(ms, color, aria) {
-    var list = S.invChartN ? ms.slice(-S.invChartN) : ms;
-    var n = list.length;
-    if (!n) return { html: '', ch: null };
-    var si = S.invSel == null ? n - 1 : Math.min(S.invSel, n - 1), sel = list[si];
-    var ch = lineSvg({ cid: 'cp-inv', list: list, keys: [{ k: 'acc', c: color }], sel: si, act: 'invpoint', anim: S.pend.invc, aria: aria });
-    return { id: 'cp-inv', n: n, ch: ch, html:
-      '<div class="card"><div class="flex items-center justify-between gap-2 mb-2"><span class="font-semibold text-[15px]">Monto acumulado</span>' + rangeChips('invrange', S.invChartN, [[3, '3'], [6, '6'], [12, '12'], [0, 'Todo']]) + '</div>' +
-      '<div class="text-[13px] mb-1"><span class="font-medium">' + pkLabel(sel.m) + '</span> <span class="lbl">·</span> <span style="color:' + color + '">' + fmt(sel.acc) + '</span> <span class="lbl">· aporte ' + (sel.a > 0 ? '+' : '') + fmt(sel.a) + '</span></div>' +
-      ch.svg + '<div class="lbl mt-1">Toca el gráfico para ver cada mes</div></div>' };
-  }
-
-  /* ---------- TODO ---------- */
-  function invTodoHTML(d) {
-    var rows = d.rows, ev = d.etf ? d.etf.v : 0, cv = d.coop ? d.coop.v : 0, total = ev + cv;
-    var curM = d.today.slice(0, 7);
-    var mAp = sum(rows.filter(function (r) { return r.m === curM; }), function (r) { return r.a; });
-    if (!rows.length && !ev) return { html: '<div class="card"><div class="lbl">Aún no hay inversiones registradas.</div></div>', charts: [] };
-
-    var hero = '<div class="card"><div class="lbl">Total en inversiones</div>' +
-      '<div class="text-[34px] leading-tight font-semibold tabular-nums">' + cu('i-total', total) + '</div>' +
-      '<div class="flex justify-between mt-3 text-[13px]"><span class="lbl">Aportado en ' + pkLabel(curM) + '</span><span class="font-medium tabular-nums ' + (mAp > 0 ? 'c-ok' : '') + '">' + (mAp > 0 ? '+' : '') + fmt(mAp) + '</span></div>' +
-      (d.etf ? '<div class="flex justify-between mt-1 text-[13px]"><span class="lbl">ETF · ' + fmt(ev) + '</span><span class="tabular-nums font-medium">' + gainTxt(d.etf) + '</span></div>' : '') +
-      '<div class="lbl mt-1" style="line-height:1.45">Los ETF van a precio de mercado (tu cuenta de XTB); Coopeuch, por lo que has aportado.</div></div>';
-
-    var cards = '<div class="grid grid-cols-2 gap-3" style="margin-bottom:12px">' +
-      '<div class="card tap" data-act="invf" data-v="etf" style="margin-bottom:0;cursor:pointer"><div class="lbl"><span style="color:' + ETF_C + '">●</span> Inversiones en ETF</div><div class="text-[18px] font-semibold tabular-nums mt-0.5">' + fmt(ev) + '</div>' +
-        (d.etf ? '<div class="text-[12px] mt-0.5">' + gainTxt(d.etf) + '</div>' : '') + '</div>' +
-      '<div class="card tap" data-act="invf" data-v="coop" style="margin-bottom:0;cursor:pointer"><div class="lbl"><span style="color:' + COOP_C + '">●</span> Coopeuch</div><div class="text-[18px] font-semibold tabular-nums mt-0.5">' + fmt(cv) + '</div>' +
-        '<div class="lbl mt-0.5">Aportado</div></div></div>';
-
-    var segs = [{ name: 'Inversiones en ETF', v: ev, c: ETF_C }, { name: 'Coopeuch', v: cv, c: COOP_C }].filter(function (s) { return Math.round(s.v) > 0; });
-    var donut = segs.length ? donutCard('invtodo', 'Reparto por tipo', 'Reparto de tus inversiones entre ETF y Coopeuch', segs, sum(segs, function (s) { return s.v; }), total) + '</div>' : '';
-
-    var ms = monthsOf(rows, curM);
-    var ac = accChart(ms, '#38BDF8', 'Monto invertido acumulado por mes');
-    return { html: hero + cards + donut + (ms.length ? monthlyCard(ms, 'Aportes por mes', 'mv-mon') : '') + ac.html, charts: ac.ch ? [ac] : [] };
-  }
-
-  /* ---------- ETF ---------- */
-  function etfItemHTML(it, i, x) {
-    var open = S.etfOpen === it.t, col = PAL[i % PAL.length], det = '';
-    if (open) {
-      det = kv('Cuotas', fmtQ(it.cuotas)) +
-        kv('Precio por cuota', esc(it.mon) + ' ' + fmt2(it.precio) + (it.fuente ? ' <span class="lbl">· ' + esc(it.fuente) + '</span>' : '')) +
-        kv('Costo base', fmt(it.costo)) +
-        kv('Ganancia no realizada', sgn(it.noReal), sgnCls(it.noReal)) +
-        (it.real ? kv('Ganancia realizada', sgn(it.real), sgnCls(it.real)) : '') +
-        (it.divid ? kv('Dividendos netos', sgn(it.divid), sgnCls(it.divid)) : '') +
-        '<div style="border-top:1px solid rgba(111,145,194,.2);margin-top:4px;padding-top:4px">' + kv('<span style="color:#F1F5F9">Retorno total</span>', '<span class="font-semibold">' + sgn(it.total) + '</span>', sgnCls(it.total)) + '</div>';
-      if (it.obj > 0 || /salida/i.test(it.estado || '')) {
-        det += '<div class="tile mt-2"><div class="flex justify-between text-[13px]"><span class="lbl">Peso hoy · objetivo</span><span class="tabular-nums">' + fmtP(it.peso) + ' % · ' + fmtP(it.obj) + ' %</span></div>' +
-          '<div class="lbl mt-1">' + esc(it.estado || '') + (it.tipo ? ' · ' + esc(it.tipo) : '') + '</div></div>';
-      } else if (it.tipo) {
-        det += '<div class="lbl mt-1">' + esc(it.tipo) + '</div>';
-      }
-      var cf = x && x.cuotasFin, ix = cf ? cf.tickers.indexOf(it.t) : -1;
-      if (cf && ix >= 0 && cf.rows.length) {
-        var last6 = cf.rows.slice(-6).reverse();
-        det += '<div class="lbl mt-3 mb-1">Cuotas a fin de mes</div><div class="grid grid-cols-2 gap-x-4">' + last6.map(function (r) {
-          return '<div class="flex justify-between text-[12px] py-0.5"><span class="lbl">' + pkShort(r.m) + '</span><span class="tabular-nums">' + fmtQ(r.q[ix]) + '</span></div>';
-        }).join('') + '</div>';
-      }
-      if (it.desc) det += '<div class="lbl mt-2" style="line-height:1.45">' + esc(it.desc) + '</div>';
-    }
-    return '<div class="card"><div class="tap" data-act="etfopen" data-v="' + esc(it.t) + '" style="cursor:pointer">' +
-      '<div class="flex justify-between items-start gap-2"><div class="min-w-0"><div class="text-[14px] font-medium break-words"><span style="color:' + col + '">●</span> ' + esc(it.name) + '</div>' +
-      '<div class="lbl">' + esc(it.t) + ' · ' + fmtQ(it.cuotas) + ' cuotas</div></div>' +
-      '<div class="text-right" style="flex:none"><div class="text-[16px] font-semibold tabular-nums">' + fmt(it.valor) + '</div><div class="lbl">' + fmtP(it.peso) + ' % de tus ETF</div></div></div>' +
-      '<div class="flex justify-between mt-1 text-[12px]"><span class="lbl">Retorno total</span><span class="tabular-nums ' + sgnCls(it.total) + '">' + sgn(it.total) + '</span></div>' + chev(open) + '</div>' +
-      (open ? '<div data-xp="etf-' + esc(it.t) + '" class="' + (S.pend.etfOpen === it.t ? 'exp-in' : '') + '" style="margin-top:4px;border-top:1px solid rgba(111,145,194,.2);padding-top:8px">' + det + '</div>' : '') + '</div>';
-  }
-
-  function vendHTML(x) {
-    var list = x.vend || [];
-    if (!list.length) return '';
-    var det = '';
-    if (S.vendOpen) {
-      det = list.map(function (it) {
-        return '<div class="mv"><div class="flex justify-between gap-2"><div class="min-w-0"><div class="text-[14px] font-medium break-words">' + esc(it.name) + '</div>' +
-          '<div class="lbl">' + esc(it.t) + ' · realizada ' + sgn(it.real) + (it.divid ? ' · dividendos ' + sgn(it.divid) : '') + '</div></div>' +
-          '<div class="tabular-nums font-semibold ' + sgnCls(it.total) + '">' + sgn(it.total) + '</div></div></div>';
-      }).join('') + '<div class="lbl mt-1">Ya no tienes cuotas de estos ETF: lo que ves es lo que ganaste o perdiste con ellos.</div>';
-    }
-    return '<div class="card"><div class="tap" data-act="vendopen" style="cursor:pointer"><div class="flex justify-between items-center gap-2"><span class="text-[14px] font-medium">Vendidos (' + list.length + ')</span>' +
-      '<span class="lbl tabular-nums ' + sgnCls(sum(list, function (i) { return i.total; })) + '">' + sgn(sum(list, function (i) { return i.total; })) + '</span></div>' + chev(S.vendOpen) + '</div>' +
-      (S.vendOpen ? '<div data-xp="vend" class="' + (S.pend.vend ? 'exp-in' : '') + '" style="margin-top:4px;border-top:1px solid rgba(111,145,194,.2);padding-top:4px">' + det + '</div>' : '') + '</div>';
-  }
-
-  function resHTML(x) {
-    var meses = x.meses || [];
-    if (!meses.length) return '';
-    var ms = meses.slice().reverse(), shown = S.resAll ? ms : ms.slice(0, 4);
-    var last = meses[meses.length - 1], twr = last.twr;
-    var h = '<div class="card" style="padding-bottom:4px"><div class="flex items-center justify-between gap-2"><span class="font-semibold text-[15px]">Resultado por mes</span>' +
-      '<button class="chip ' + (S.twrHelp ? 'on' : '') + '" style="margin:0;padding:3px 10px" data-act="twrhelp">¿Qué significa esto?</button></div>';
-    if (S.twrHelp) {
-      h += '<div class="tile mt-2 text-[13px] ' + (S.pend.twr ? 'exp-in' : '') + '" style="line-height:1.5"><b style="color:#F1F5F9;font-weight:600">Resultado del mes</b> = valor al cierre − valor del mes anterior − lo que aportaste ese mes. Es lo que ganaron o perdieron tus inversiones, sin contar tus aportes.' +
-        '<div class="mt-2"><b style="color:#F1F5F9;font-weight:600">Rendimiento (%)</b> = ese resultado dividido por el dinero que estuvo invertido, contando cada aporte solo por los días que estuvo dentro. Así un aporte hecho a fin de mes no hace parecer que rendiste menos.</div>' +
-        '<div class="mt-2"><b style="color:#F1F5F9;font-weight:600">Acumulado (TWR)</b> = los rendimientos de cada mes encadenados. Es la forma estándar de medir cómo lo hiciste, sin importar cuándo ni cuánto aportaste. Es una aproximación: usa el valor de cierre de cada mes.</div></div>';
-    }
-    if (twr !== null && twr !== undefined) {
-      h += '<div class="flex justify-between mt-2 mb-1 text-[13px]"><span class="lbl">Rendimiento acumulado (TWR)</span><span class="font-semibold tabular-nums ' + sgnCls(twr) + '">' + sp2(twr) + ' %</span></div>';
-    }
-    h += shown.map(function (m) {
-      var badge = m.cur ? ' <span class="badge b-c">En curso</span>' : (m.falta ? ' <span class="badge b-a">Falta valor</span>' : '');
-      return '<div class="mv mv-res"><div class="flex justify-between gap-3"><div class="min-w-0"><div class="text-[14px] font-medium">' + pkLabel(m.m) + badge + '</div>' +
-        '<div class="lbl">Aportaste ' + fmt(m.neto) + ' · cierre ' + (m.valor !== null ? fmt(m.valor) : 'sin valor') + '</div></div>' +
-        '<div class="text-right" style="flex:none"><div class="font-semibold tabular-nums ' + (m.res === null ? 'lbl' : sgnCls(m.res)) + '">' + (m.res === null ? '—' : sgn(m.res)) + '</div>' +
-        '<div class="lbl tabular-nums">' + (m.rend === null ? '' : sp2(m.rend) + ' %') + '</div></div></div></div>';
-    }).join('');
-    if (ms.length > 4) h += '<button class="more" data-act="resall">' + (S.resAll ? 'Ver menos' : 'Ver todos los meses') + '</button>';
-    return h + '</div>';
-  }
-
-  function ctlHTML(d) {
-    var list = (d.ctl || []).slice().reverse();
-    if (!list.length) return '';
-    var shown = S.ctlAll ? list : list.slice(0, 4);
-    var h = '<div class="card" style="padding-top:12px;padding-bottom:2px"><div class="flex justify-between items-center"><span class="font-semibold text-[15px]">Aportes por mes</span><span class="lbl">Registrado en la app</span></div>';
-    h += shown.map(function (c) {
-      var badge, sub;
-      if (c.est === 'ok') { badge = '<span class="badge b-g">Cuadra</span>'; sub = 'XTB: ' + fmt(c.xtb); }
-      else if (c.est === 'pend') { badge = '<span class="badge b-c blink">Pendiente de XTB</span>'; sub = 'Aún no aparece en el archivo de XTB'; }
-      else {
-        badge = '<span class="badge b-a">Dif. ' + sgn(c.dif) + '</span>';
-        sub = 'XTB muestra ' + fmt(c.xtb) + (c.dif < 0 ? ' · faltan ' + fmt(-c.dif) + ' por registrar' : ' · registraste ' + fmt(c.dif) + ' de más');
-      }
-      return '<div class="mv mv-ctl"><div class="flex justify-between gap-3"><div class="min-w-0"><div class="text-[14px]">' + pkLabel(c.m) + '</div><div class="lbl">' + sub + '</div></div>' +
-        '<div class="text-right" style="flex:none"><div class="tabular-nums font-medium">' + fmt(c.reg) + '</div>' + badge + '</div></div></div>';
-    }).join('');
-    if (list.length > 4) h += '<button class="more" data-act="ctlall">' + (S.ctlAll ? 'Ver menos' : 'Ver todos los meses') + '</button>';
-    return h + '<div class="lbl pb-3" style="line-height:1.45">Compara lo que registraste aquí con los depósitos del archivo de XTB. «Pendiente» pasa a «Cuadra» cuando pegas el archivo nuevo.</div></div>';
-  }
-
-  function etfChartHTML(d) {
-    var x = d.xtb, foto = d.foto || [];
-    var canDay = foto.length >= 3, mode = S.ieMode === 'dia' && canDay ? 'dia' : 'mes';
-    var list, N, lab, selTxt;
-    if (mode === 'dia') {
-      N = S.ieN > 0 && S.ieN <= 90 ? S.ieN : 30;
-      list = N ? foto.slice(-N) : foto;
-    } else {
-      N = S.ieN;
-      var all = x.meses.filter(function (m) { return m.valor !== null; }).map(function (m) { return { m: m.m, d: m.m, v: m.valor, i: m.acum }; });
-      list = N ? all.slice(-N) : all;
-    }
-    var n = list.length;
-    if (n < 2) return { html: '', ch: null };
-    var si = S.ieSel == null ? n - 1 : Math.min(S.ieSel, n - 1), se = list[si], gn = se.v - se.i;
-    var opts = mode === 'dia' ? [[30, '30'], [90, '90'], [0, 'Todo']] : [[3, '3'], [6, '6'], [12, '12'], [0, 'Todo']];
-    var ch = lineSvg({ cid: 'cp-ietf', list: list, keys: [{ k: 'v', c: ETF_C }, { k: 'i', c: '#34D399', dash: true }], sel: si, act: 'ietfpoint', anim: S.pend.invc,
-      aria: 'Valor de tu cuenta frente a lo aportado', lab: mode === 'dia' ? function (p) { return shortDay(p.d); } : null });
-    var modes = canDay ? '<div class="sg mb-2" style="max-width:200px"><button class="' + (mode === 'mes' ? 'on' : '') + '" data-act="ietfmode" data-v="mes">Por mes</button><button class="' + (mode === 'dia' ? 'on' : '') + '" data-act="ietfmode" data-v="dia">Por día</button></div>' : '';
-    var foot = mode === 'dia'
-      ? 'Los puntos de fin de mes anteriores a la foto diaria los anotaste tú a mano.'
-      : 'Toca el gráfico para ver cada mes.' + (d.fotoOn ? '' : ' Para ver el valor día a día falta activar la foto diaria (una sola vez: ejecuta activarFotoDiaria en Apps Script).');
-    return { id: 'cp-ietf', n: n, ch: ch, html:
-      '<div class="card"><div class="flex items-center justify-between gap-2 mb-2"><span class="font-semibold text-[15px]">Valor frente a lo aportado</span>' + rangeChips('ietfrange', N, opts) + '</div>' + modes +
-      '<div class="text-[13px] mb-1"><span class="font-medium">' + (mode === 'dia' ? fmtDate(se.d) : pkLabel(se.m)) + '</span> <span class="lbl">·</span> <span style="color:' + ETF_C + '">Valor ' + fmt(se.v) + '</span> <span class="lbl">·</span> <span class="c-ok">Aportado ' + fmt(se.i) + '</span></div>' +
-      '<div class="text-[13px] mb-1"><span class="lbl">Ganancia</span> <span class="font-medium ' + sgnCls(gn) + '">' + sgn(gn) + (se.i > 0 ? ' · ' + (gn > 0 ? '+' : '') + fmtP(gn / se.i * 100) + ' %' : '') + '</span></div>' +
-      ch.svg + '<div class="lbl mt-1"><span style="color:' + ETF_C + '">●</span> Valor de tu cuenta &nbsp; <span class="c-ok">●</span> Lo que aportaste</div><div class="lbl mt-1" style="line-height:1.45">' + foot + '</div></div>' };
-  }
-
-  function invEtfHTML(d) {
-    var e = d.etf, x = d.xtb;
-    if (!e) return { html: '<div class="card"><div class="lbl">No encontré datos de ETF.</div></div>', charts: [] };
-    if (!x) {   // sin hoja «Inversiones»: se muestra la hoja ETF de siempre
-      var rows = d.rows.filter(function (r) { return r.s === 'Inversiones en ETF'; });
-      var ms0 = monthsOf(rows, d.today.slice(0, 7));
-      var ac0 = accChart(ms0, ETF_C, 'Monto invertido en ETF por mes');
-      return { html: '<div class="card"><div class="lbl">Valor de tus ETF</div><div class="text-[34px] leading-tight font-semibold tabular-nums">' + cu('i-etf', e.v) + '</div>' +
-        '<div class="flex justify-between mt-3 text-[13px]"><span class="lbl">Ganancia total</span><span class="font-medium tabular-nums">' + gainTxt(e) + '</span></div></div>' +
-        '<div class="card"><div class="font-semibold text-[15px] mb-2">Inversiones en ETF</div>' + etfDetailHTML(e, false) + '</div>' + (ms0.length ? monthlyCard(ms0, 'Aportes por mes', 'mv-mon') : '') + ac0.html, charts: ac0.ch ? [ac0] : [] };
-    }
-    var r = x.resumen;
-    var hero = '<div class="card"><div class="lbl">Valor de tu cuenta en XTB</div>' +
-      '<div class="text-[34px] leading-tight font-semibold tabular-nums">' + cu('i-etf', e.v) + '</div>' +
-      '<div class="flex justify-between mt-3 text-[13px]"><span class="lbl">Ganancia total</span><span class="font-medium tabular-nums">' + gainTxt(e) + '</span></div>' +
-      '<div class="flex justify-between mt-1 text-[13px]"><span class="lbl">Aportado por ti</span><span class="tabular-nums">' + fmt(e.invertido) + '</span></div>' +
-      '<div class="flex justify-between mt-1 text-[13px]"><span class="lbl">En ETF · en caja</span><span class="tabular-nums">' + fmt(e.etfValor) + ' · ' + fmt(e.caja) + '</span></div>' +
-      (r.efecto ? '<div class="flex justify-between mt-1 text-[13px]"><span class="lbl">Efecto de precios y dólar de hoy</span><span class="tabular-nums ' + sgnCls(r.efecto) + '">' + sgn(r.efecto) + '</span></div>' : '') +
-      (x.nPlan > 0 ? '<div class="mt-3"><div class="flex justify-between text-[12px]"><span class="lbl">Cambio a ETF acumulativos</span><span class="tabular-nums">' + fmtP(r.acum) + ' %</span></div><div class="bar mt-1"><i style="width:' + Math.max(0, Math.min(100, r.acum)).toFixed(1) + '%;background:' + ETF_C + '"></i></div></div>' : '') +
-      '<div class="lbl mt-2" style="line-height:1.45">Datos de XTB al ' + (x.asOf ? fmtDate(x.asOf) : '—') + '. Los precios y el dólar se actualizan solos con Google; la ganancia con los valores del archivo de XTB sería ' + sgn(r.gananciaXtb) + '.</div></div>';
-
-    var items = e.items || [];
-    var tot = sum(items, function (i) { return i.valor; });
-    var segs = items.filter(function (i) { return i.valor > 0; }).map(function (i) { return { name: i.name, v: i.valor }; });
-    var donut = segs.length > 1 ? donutCard('etfi', 'Reparto de tus ETF', 'Reparto de tus ETF por valor', segs, tot, tot) + '</div>' : '';
-
-    var org = [['No realizada', 'ETF que sigues teniendo', r.noReal], ['Realizada', 'ventas ya hechas', r.real], ['Dividendos netos', 'tras retención', r.divid]];
-    if (r.otros) org.push(['Otros', 'comisiones, intereses', r.otros]);
-    var origin = '<div class="card" style="padding-bottom:6px"><div class="font-semibold text-[15px] mb-1">De dónde viene la ganancia</div>' + org.map(function (o) {
-      return '<div class="mv"><div class="flex justify-between gap-2"><div><div class="text-[14px]">' + o[0] + '</div><div class="lbl">' + o[1] + '</div></div><div class="tabular-nums font-semibold ' + sgnCls(o[2]) + '">' + sgn(o[2]) + '</div></div></div>';
-    }).join('') + '<div class="mv"><div class="flex justify-between gap-2"><span class="font-medium">Ganancia total</span><span class="tabular-nums font-semibold ' + sgnCls(e.ganancia) + '">' + sgn(e.ganancia) + '</span></div></div></div>';
-
-    var list = '<div class="font-semibold text-[15px] mb-2 mt-1">ETF en uso</div>' + (items.length ? items.map(function (it, i) { return etfItemHTML(it, i, x); }).join('') : '<div class="card"><div class="lbl">Todavía no tienes ETF abiertos en el archivo de XTB.</div></div>');
-
-    var ac = etfChartHTML(d);
-    return { html: hero + donut + origin + list + vendHTML(x) + resHTML(x) + ctlHTML(d) + ac.html, charts: ac.ch ? [ac] : [] };
-  }
-
-  /* ---------- COOPEUCH ---------- */
-  function invCoopHTML(d) {
-    var c = d.coop;
-    if (!c || !c.items.length) return { html: '<div class="card"><div class="lbl">Aún no hay aportes a Coopeuch.</div></div>', charts: [] };
-    var rows = d.rows.filter(function (r) { return r.s === 'Coopeuch'; });
-    var curM = d.today.slice(0, 7);
-    var mAp = sum(rows.filter(function (r) { return r.m === curM; }), function (r) { return r.a; });
-    var hero = '<div class="card"><div class="lbl">Aportado a Coopeuch</div><div class="text-[34px] leading-tight font-semibold tabular-nums">' + cu('i-coop', c.v) + '</div>' +
-      '<div class="flex justify-between mt-3 text-[13px]"><span class="lbl">Aportado en ' + pkLabel(curM) + '</span><span class="font-medium tabular-nums ' + (mAp > 0 ? 'c-ok' : '') + '">' + (mAp > 0 ? '+' : '') + fmt(mAp) + '</span></div>' +
-      '<div class="lbl mt-1" style="line-height:1.45">Coopeuch no entrega un valor diario que la app pueda leer, por eso se muestra lo que has aportado.</div></div>';
-    var segs = c.items.filter(function (i) { return Math.round(i.v) > 0; }).map(function (i, k) { return { name: i.name, v: i.v, c: COOP_PAL[k % COOP_PAL.length] }; });
-    var donut = segs.length ? donutCard('coopi', 'Reparto en Coopeuch', 'Reparto de lo aportado a Coopeuch', segs, sum(segs, function (s) { return s.v; }), c.v) + '</div>' : '';
-    var list = '<div class="font-semibold text-[15px] mb-2 mt-1">Tus aportes</div>' + c.items.map(function (it, i) {
-      var open = S.coopOpen === it.name, col = COOP_PAL[i % COOP_PAL.length];
-      var det = open ? kv('Aportado', fmt(it.v)) + (it.n ? kv('Aportes', String(it.n)) : '') + (it.last ? kv('Último aporte', fmt(it.lastA) + ' · ' + fmtDate(it.last)) : '') + (it.desc ? '<div class="lbl mt-2" style="line-height:1.45">' + esc(it.desc) + '</div>' : '') : '';
-      return '<div class="card"><div class="tap" data-act="coopopen" data-v="' + esc(it.name) + '" style="cursor:pointer"><div class="flex justify-between items-start gap-2"><div class="min-w-0"><div class="text-[14px] font-medium break-words"><span style="color:' + col + '">●</span> ' + esc(it.name) + '</div>' +
-        '<div class="lbl">' + fmtP(c.v > 0 ? it.v / c.v * 100 : 0) + ' % de Coopeuch' + (it.n ? ' · ' + it.n + (it.n === 1 ? ' aporte' : ' aportes') : '') + '</div></div>' +
-        '<div class="text-[16px] font-semibold tabular-nums" style="flex:none">' + fmt(it.v) + '</div></div>' + chev(open) + '</div>' +
-        (open ? '<div data-xp="coop-' + esc(it.name) + '" class="' + (S.pend.coopOpen === it.name ? 'exp-in' : '') + '" style="margin-top:4px;border-top:1px solid rgba(111,145,194,.2);padding-top:8px">' + det + '</div>' : '') + '</div>';
-    }).join('');
-    var ms = monthsOf(rows, curM);
-    var ac = accChart(ms, COOP_C, 'Monto aportado a Coopeuch por mes');
-    return { html: hero + donut + list + (ms.length ? monthlyCard(ms, 'Aportes por mes', 'mv-mon') : '') + ac.html, charts: ac.ch ? [ac] : [] };
-  }
-
   function renderInv() {
     if (S.userRole === 'read') return;
     var el = $('inv-body');
@@ -2512,46 +2160,90 @@
         : skelBlock();
       return;
     }
-    var d = S.inv;
+    var d = S.inv, rows = d.rows;
     var note = S.invErr ? '<div class="lbl mb-2 c-warn">No pude actualizar las inversiones. Muestro los últimos datos.</div>' : '';
-    var view = S.invF === 'etf' || S.invF === 'coop' ? S.invF : 'todo';
-    var body = view === 'etf' ? invEtfHTML(d) : (view === 'coop' ? invCoopHTML(d) : invTodoHTML(d));
+    var warn = d.etfErr ? '<div class="card"><div class="font-medium mb-1 c-warn">No pude leer la hoja ETF</div><div class="lbl" style="white-space:pre-wrap">' + esc(d.etfErr) + '</div></div>' : '';
+    if (!rows.length) {
+      el.innerHTML = note + warn + '<div class="card"><div class="lbl">Aún no hay aportes registrados.</div></div>';
+      return;
+    }
+
+    var total = sum(rows, function (r) { return r.a; });
+    var curM = d.today.slice(0, 7);
+    var mAp = sum(rows.filter(function (r) { return r.m === curM; }), function (r) { return r.a; });
+
+    var hero =
+      '<div class="card">' +
+        '<div class="lbl">Total invertido</div>' +
+        '<div class="text-[34px] leading-tight font-semibold tabular-nums">' + cu('i-total', total) + '</div>' +
+        '<div class="flex justify-between mt-3 text-[13px]"><span class="lbl">Aportado en ' + pkLabel(curM) + '</span><span class="font-medium tabular-nums ' + (mAp > 0 ? 'c-ok' : '') + '">' + (mAp > 0 ? '+' : '') + fmt(mAp) + '</span></div>' +
+        (d.etf ? '<div class="flex justify-between mt-1 text-[13px]"><span class="lbl">ETF hoy · ' + fmt(d.etf.v) + '</span><span class="tabular-nums font-medium">' + gainTxt(d.etf) + '</span></div>' : '') +
+        '<div class="lbl mt-1">Suma de lo que has aportado a ETF y a Coopeuch. No incluye rendimientos.</div>' +
+      '</div>';
+
+    var sm = {};
+    rows.forEach(function (r) { var k = r.s || 'Sin sitio'; sm[k] = (sm[k] || 0) + r.a; });
+    var sites = Object.keys(sm).map(function (k) { return { name: k, v: sm[k] }; })
+      .filter(function (s) { return Math.round(s.v) > 0; })
+      .sort(function (a, b) { return b.v - a.v; });
+    var posTotal = sum(sites, function (s) { return s.v; });
+
+    var cards = sites.length
+      ? '<div class="grid grid-cols-2 gap-3" style="margin-bottom:12px">' + sites.map(function (s) {
+          return '<div class="card" style="margin-bottom:0"><div class="lbl break-words">' + esc(s.name) + '</div><div class="text-[18px] font-semibold tabular-nums mt-0.5">' + fmt(s.v) + '</div></div>';
+        }).join('') + '</div>'
+      : '';
+
+    var donut = sites.length ? donutCard('site', 'Reparto por tipo', 'Reparto de lo invertido entre ETF y Coopeuch', sites, posTotal, total) + '</div>' : '';
+
+    var detail = '';
+    if (d.etf) detail += '<div class="card"><div class="font-semibold text-[15px] mb-2">Inversiones en ETF</div>' + etfDetailHTML(d.etf) + '</div>';
+    if (d.coop && d.coop.items.length) detail += '<div class="card"><div class="font-semibold text-[15px] mb-2">Coopeuch</div>' + coopDetailHTML(d.coop) + '</div>';
+
+    var agg = {};
+    rows.forEach(function (r) { agg[r.m] = (agg[r.m] || 0) + r.a; });
+    var keys = Object.keys(agg).sort();
+    var minM = keys[0], maxM = keys[keys.length - 1];
+    if (curM > maxM) maxM = curM;
+    var ms = [], k = minM, guard = 0, run = 0;
+    while (k <= maxM && guard++ < 600) {
+      var a = agg[k] || 0; run += a;
+      ms.push({ m: k, a: a, acc: run });
+      k = pkAdd(k, 1);
+    }
+    var desc = ms.slice().reverse();
+    var shownM = S.invAll ? desc : desc.slice(0, 4);
+    var monthly =
+      '<div class="card" style="padding-top:12px;padding-bottom:2px">' +
+        '<div class="flex justify-between items-center"><span class="font-semibold text-[15px]">Aportes por mes</span><span class="lbl">Aporte · Acumulado</span></div>' +
+        shownM.map(function (x) {
+          return '<div class="mv"><div class="flex justify-between gap-3"><span>' + pkLabel(x.m) + '</span>' +
+            '<span class="tabular-nums"><span class="' + (x.a > 0 ? 'c-ok' : 'lbl') + '">' + (x.a > 0 ? '+' : '') + fmt(x.a) + '</span> <span class="lbl">· ' + fmt(x.acc) + '</span></span></div></div>';
+        }).join('') +
+        (desc.length > 4 ? '<button class="more" data-act="invall">' + (S.invAll ? 'Ver menos' : 'Ver todos los meses') + '</button>' : '') +
+      '</div>';
+
+    var list = S.invChartN ? ms.slice(-S.invChartN) : ms;
+    var n = list.length;
+    var si = S.invSel == null ? n - 1 : Math.min(S.invSel, n - 1);
+    var sel = list[si];
+    var ch = lineSvg({ cid: 'cp-inv', list: list, keys: [{ k: 'acc', c: '#38BDF8' }], sel: si, act: 'invpoint', anim: S.pend.invc, aria: 'Monto invertido acumulado por mes' });
+    S.pend.invc = false;
+    var chart =
+      '<div class="card">' +
+        '<div class="flex items-center justify-between gap-2 mb-2"><span class="font-semibold text-[15px]">Monto acumulado</span>' + rangeChips('invrange', S.invChartN, [[3, '3'], [6, '6'], [12, '12'], [0, 'Todo']]) + '</div>' +
+        '<div class="text-[13px] mb-1"><span class="font-medium">' + pkLabel(sel.m) + '</span> <span class="lbl">·</span> <span class="c-acc">' + fmt(sel.acc) + '</span> <span class="lbl">· aporte ' + (sel.a > 0 ? '+' : '') + fmt(sel.a) + '</span></div>' +
+        ch.svg + '<div class="lbl mt-1">Toca el gráfico para ver cada mes</div>' +
+      '</div>';
+
     var ig = d.ignored > 0
       ? '<div class="lbl mb-2">' + d.ignored + (d.ignored === 1 ? ' fila ignorada' : ' filas ignoradas') + ' por falta de fecha o monto' +
         (d.ignoredRows && d.ignoredRows.length ? ' (fila' + (d.ignoredRows.length > 1 ? 's ' : ' ') + d.ignoredRows.join(', ') + ')' : '') + '</div>'
       : '';
-    el.innerHTML = note + invChips() + invWarn(d, view) + body.html + (view !== 'etf' ? ig : '');
-    S.pend.invc = false;
-    var pi = S.pend.inv;
-    if (pi) { staggerIn(el, pi.sel, 26, 40, pi.from); S.pend.inv = null; }
-    S.pend.etfOpen = null; S.pend.coopOpen = null; S.pend.vend = false; S.pend.twr = false;
-    body.charts.forEach(function (c) { if (c.ch && c.ch.ck.anim) chartPlay(el, c.id, c.ch.W, c.n); });
-  }
 
-  /* Cambia entre Todo · ETF · Coopeuch: el contenido entra escalonado y los gráficos se dibujan de nuevo. */
-  function setInvFilter(v) {
-    if (S.invF === v) return;
-    S.invF = v; S.invSel = null; S.invAll = false; S.ieSel = null; S.etfOpen = ''; S.coopOpen = ''; S.vendOpen = false; S.resAll = false; S.ctlAll = false;
-    S.pend.invc = true;
-    buzz(8);
-    renderInv();
-    var el = $('inv-body');
-    staggerIn(el, '.card', 40, 12);
-    staggerIn(el, '.mv', 22, 28);
-    runCounts();
-  }
-
-  /* Desde Patrimonio → pantalla Inversiones, ya filtrada en ETF o Coopeuch. */
-  function goInv(v) {
-    S.invF = v; S.invSel = null; S.invAll = false; S.ieSel = null; S.etfOpen = ''; S.coopOpen = ''; S.vendOpen = false; S.resAll = false; S.ctlAll = false;
-    S.pend.invc = true;
-    buzz(8);
-    setView('inv');
-    renderInv();
-    var el = $('inv-body');
-    staggerIn(el, '.card', 40, 12);
-    staggerIn(el, '.mv', 22, 28);
-    runCounts();
+    el.innerHTML = note + warn + hero + cards + donut + detail + monthly + chart + ig;
+    if (S.pend.inv != null) { staggerIn(el, '.mv', 26, 40, S.pend.inv); S.pend.inv = null; }
+    if (ch.ck.anim) chartPlay(el, 'cp-inv', ch.W, n);
   }
 
   /* ===================== Gastos, Pagos e Inversiones Formularios ===================== */
@@ -2820,8 +2512,26 @@
   function formOpts() { return (S.inv && S.inv.form) || { fondo: [], coop: [], etf: [] }; }
   function detList() { var f = formOpts(); return V.tipo === 'fondo' ? f.fondo : V.tipo === 'coop' ? f.coop : []; }
   function tipoName(k) { return TIPOS.filter(function (t) { return t[0] === k; })[0][1]; }
+  function cuotasOrig(t) { var x = formOpts().etf.filter(function (e) { return e.t === t; })[0]; return x ? x.cuotas : 0; }
+  function parseQ(raw) {
+    var s = String(raw).replace(/\s/g, '').replace(',', '.');
+    if (s === '') return null;
+    var n = +s;
+    return isFinite(n) && n >= 0 ? n : NaN;
+  }
+
   function invEntry() {
-    return { id: V.id, tipo: V.tipo, monto: +($('i-monto').value.replace(/\D/g, '') || 0), fecha: $('i-fecha').value, detalle: V.det, cuotas: {}, bad: '' };
+    var e = { id: V.id, tipo: V.tipo, monto: +($('i-monto').value.replace(/\D/g, '') || 0), fecha: $('i-fecha').value, detalle: V.det, cuotas: {}, bad: '' };
+    if (V.tipo === 'etf') {
+      var ins = document.querySelectorAll('.i-cu');
+      for (var i = 0; i < ins.length; i++) {
+        var t = ins[i].getAttribute('data-t'), q = parseQ(ins[i].value);
+        if (q === null) continue;
+        if (isNaN(q)) { e.bad = 'Revisa las cuotas de ' + t + '.'; continue; }
+        if (Math.abs(q - cuotasOrig(t)) > 1e-9) e.cuotas[t] = q;
+      }
+    }
+    return e;
   }
 
   function checkInv(e) {
@@ -2838,7 +2548,18 @@
     if (e.monto > 0) parts.push('+' + fmt(e.monto));
     parts.push(tipoName(e.tipo));
     if (e.detalle && e.tipo !== 'etf') parts.push(e.detalle);
-    $('i-prev').innerHTML = esc(e.monto > 0 || e.fecha ? parts.join(' · ') : '—');
+    var h = esc(e.monto > 0 || e.fecha ? parts.join(' · ') : '—');
+    var ks = Object.keys(e.cuotas);
+    if (e.tipo === 'etf' && ks.length) h += '<div class="lbl mt-1">Cuotas que se guardarán: ' + ks.map(function (k) { return esc(k) + ' ' + fmtQ(e.cuotas[k]); }).join(' · ') + '</div>';
+    $('i-prev').innerHTML = h;
+  }
+
+  function buildCuotas() {
+    var items = formOpts().etf.filter(function (x) { return x.cuotas > 0; });
+    $('i-cuotas').innerHTML = items.map(function (x) {
+      return '<div class="flex items-center gap-3 mb-2"><label class="lbl" for="iq-' + esc(x.t) + '" style="width:64px;flex:none">' + esc(x.t) + '</label>' +
+        '<input id="iq-' + esc(x.t) + '" class="fld i-cu" data-t="' + esc(x.t) + '" type="text" inputmode="decimal" value="' + esc(fmtQ(x.cuotas)) + '" aria-label="Cuotas de ' + esc(x.t) + '"></div>';
+    }).join('') || '<div class="lbl">No encontré cuotas en tu hoja ETF.</div>';
   }
 
   function renderInvForm() {
@@ -2866,11 +2587,12 @@
     if (!S.inv || V.busy || S.userRole === 'read') return;
     var la = lastApo();
     V.open = true; V.busy = false; V.id = uuid();
-    V.tipo = S.view === 'inv' && S.invF === 'coop' ? 'coop' : (S.view === 'inv' && S.invF === 'etf' ? 'etf' : (la.tipo && tipoName(la.tipo) ? la.tipo : (S.view === 'inv' ? 'etf' : 'fondo')));
+    V.tipo = la.tipo && tipoName(la.tipo) ? la.tipo : (S.view === 'inv' ? 'etf' : 'fondo');
     pickDet();
     $('i-monto').value = '';
     $('i-fecha').value = S.inv.today;
     $('i-err').textContent = '';
+    buildCuotas();
     showEl($('inv-add'));
     syncLock();
     renderInvForm();
@@ -3275,19 +2997,6 @@
       case 'ppper': S.ppPerson = v; S.regN = 12; renderPP(true); break;
       case 'ppmode': if (S.ppMode !== v) { S.ppMode = v; S.regN = 12; buzz(8); renderPP(true); window.scrollTo(0, 0); } break;
       case 'regmore': S.regN += 12; renderPP(); break;
-      case 'regopen':
-        var rk = t.dataset.k, wasOpen = t.getAttribute('aria-expanded') === 'true';
-        togglePanel('reg-' + hid(rk), function () {
-          S.regOpen[rk] = wasOpen ? 0 : 1; S.pend.regOpen = wasOpen ? null : rk;
-          renderReg(false);
-        });
-        break;
-      case 'regst': if (S.regSt !== v) { S.regSt = v; S.regN = 12; buzz(8); renderRegSt(); renderReg(false); } break;
-      case 'regqclear':
-        S.regQ = ''; S.regN = 12; $('pp-q').value = ''; $('pp-qx').classList.add('hidden'); renderReg(false);
-        try { $('pp-q').focus(); } catch (err) {}
-        break;
-      case 'patgo': if (S.userRole === 'admin') goInv(v === 'coop' ? 'coop' : 'etf'); break;
       case 'pp':
         if (!v) S.pSel.clear();
         else if (S.pSel.has(v)) S.pSel.delete(v);
@@ -3356,31 +3065,9 @@
         else if (S.qN < S.qHits) { S.pend.q = Math.min(S.qN, S.qHits); S.qN += 30; }
         else { collapseThen($('hs-out'), '.mv', 4, function () { S.qN = 4; renderSearch(); }); break; }
         renderSearch(); break;
-      case 'invf': setInvFilter(v); break;
-      case 'etfopen':
-        togglePanel('etf-' + v, function () { S.etfOpen = S.etfOpen === v ? '' : v; S.pend.etfOpen = S.etfOpen || null; renderInv(); });
-        break;
-      case 'coopopen':
-        togglePanel('coop-' + v, function () { S.coopOpen = S.coopOpen === v ? '' : v; S.pend.coopOpen = S.coopOpen || null; renderInv(); });
-        break;
-      case 'vendopen':
-        togglePanel('vend', function () { S.vendOpen = !S.vendOpen; S.pend.vend = S.vendOpen; renderInv(); });
-        break;
-      case 'twrhelp': S.twrHelp = !S.twrHelp; S.pend.twr = S.twrHelp; renderInv(); break;
-      case 'resall':
-        if (S.resAll) collapseThen($('inv-body'), '.mv-res', 4, function () { S.resAll = false; renderInv(); });
-        else { S.pend.inv = { sel: '.mv-res', from: 4 }; S.resAll = true; renderInv(); }
-        break;
-      case 'ctlall':
-        if (S.ctlAll) collapseThen($('inv-body'), '.mv-ctl', 4, function () { S.ctlAll = false; renderInv(); });
-        else { S.pend.inv = { sel: '.mv-ctl', from: 4 }; S.ctlAll = true; renderInv(); }
-        break;
-      case 'ietfrange': S.ieN = +v; S.ieSel = null; S.pend.invc = true; renderInv(); break;
-      case 'ietfpoint': S.ieSel = +v; renderInv(); break;
-      case 'ietfmode': S.ieMode = v; S.ieN = v === 'dia' ? 30 : 6; S.ieSel = null; S.pend.invc = true; renderInv(); break;
       case 'invall':
-        if (S.invAll) collapseThen($('inv-body'), '.mv-mon', 4, function () { S.invAll = false; renderInv(); });
-        else { S.pend.inv = { sel: '.mv-mon', from: 4 }; S.invAll = true; renderInv(); }
+        if (S.invAll) collapseThen($('inv-body'), '.mv', 4, function () { S.invAll = false; renderInv(); });
+        else { S.pend.inv = 4; S.invAll = true; renderInv(); }
         break;
       case 'invrange': S.invChartN = +v; S.invSel = null; S.pend.invc = true; renderInv(); break;
       case 'invpoint': S.invSel = +v; renderInv(); break;
@@ -3432,18 +3119,12 @@
     e.target.value = dg.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     renderInvPrev();
   });
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('i-cu')) renderInvPrev();
+  });
   $('i-fecha').addEventListener('change', renderInvPrev);
   $('pay-body').addEventListener('change', function (e) { if (e.target && e.target.id === 'p-fecha') P.fecha = e.target.value || P.fecha; });
   $('i-form').addEventListener('submit', function (e) { e.preventDefault(); saveInv(); });
-
-  var regQT = null;
-  $('pp-q').addEventListener('input', function (e) {
-    var v = e.target.value;
-    $('pp-qx').classList.toggle('hidden', !v);
-    clearTimeout(regQT);
-    regQT = setTimeout(function () { S.regQ = v; S.regN = 12; renderReg(false); }, 140);
-  });
-  $('pp-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 
   $('hs-q').addEventListener('input', function (e) {
     S.q = e.target.value; S.qN = 4;
