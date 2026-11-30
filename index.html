@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Index.html v16 — Control de tarjeta de crédito + Patrimonio e inversiones (Dark Fintech, mobile first) -->
+<!-- Index.html v17 — Control de tarjeta de crédito + Patrimonio e inversiones (Dark Fintech, mobile first) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -57,6 +57,14 @@
   .cfm { margin:8px 0 4px; padding:12px; border-radius:14px; border:1px solid rgba(248,113,113,.45); background:rgba(248,113,113,.07); }
   .anu { opacity:.55; } .anu .tabular-nums { text-decoration:line-through; }
   .mv.tap:active { background:rgba(56,189,248,.08); }
+  .av { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; font-size:8.5px; letter-spacing:-.3px; font-weight:700; color:#0F172A; flex:none; }
+  .pay-chip { display:inline-flex; align-items:center; gap:5px; font-size:12px; padding:2px 9px 2px 3px; border-radius:999px; border:1px solid #334155; color:#F1F5F9; white-space:nowrap; }
+  .tag { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:500; background:rgba(167,139,250,.16); color:#C4B5FD; white-space:nowrap; }
+  .pbar { display:flex; height:8px; border-radius:999px; overflow:hidden; background:#0F172A; border:1px solid #334155; }
+  .pbar i { display:block; height:100%; }
+  .pdot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+  .selchip { display:flex; align-items:center; gap:8px; padding:9px 12px; border-radius:12px; border:1px solid #334155; color:#94A3B8; font-size:14px; flex:1; min-width:0; background:transparent; transition:border-color .2s ease, background-color .2s ease, color .2s ease; }
+  .selchip.on { color:#F1F5F9; }
   .rg-h { cursor:pointer; border-radius:10px; transition:background-color .2s ease; }
   .rg-h:active { background:rgba(56,189,248,.08); }
   .sec { display:block; width:100%; border:1px solid #334155; border-radius:12px; padding:12px; font-size:14px; color:#F1F5F9; text-align:center; }
@@ -402,7 +410,7 @@
     <section id="v-pp" class="hidden">
       <div id="pp-mode" class="mb-3"></div>
       <div id="pp-hero"></div>
-      <div class="lbl mb-2">Persona</div>
+      <div id="pp-per-l" class="lbl mb-2">Persona</div>
       <div id="pp-per" class="mb-1"></div>
       <div id="pp-sq" class="hidden mt-2 mb-1">
         <div class="sq">
@@ -661,7 +669,7 @@
     data: null, raw: '', view: 'resumen', mainErr: '',
     mode: 'todo', from: '', to: '', person: 'Todos',
     movF: 'todos', movN: 30,
-    ppPerson: 'Todos', pSel: new Set(), ppMode: 'pend', regN: 12, showAnu: false, regOpen: {}, regQ: '', regSt: 'todos',
+    ppPerson: 'Todos', pSel: new Set(), ppMode: 'pend', regN: 12, showAnu: false, regOpen: {}, regQ: '', regSt: 'todos', regPay: 'todos',
     chartN: 6, chartSel: null,
     catsOpen: false, topN: 10,
     q: '', qf: 'both', qN: 4, qHits: 0,
@@ -1232,6 +1240,20 @@
     var tot = sum(items.filter(function (x) { return !x.anu; }), function (x) { return x.m; });
     return { items: items, prior: Math.max(0, Math.round(r.p - tot)) };
   }
+  /* Quién pagó (v17): color e iniciales por persona, estables según el orden de d.persons. */
+  var PAY_COL = ['#38BDF8', '#A78BFA', '#34D399', '#FBBF24', '#F472B6', '#FB923C'];
+  function persList() { return (S.data && S.data.persons) || []; }
+  function payIdx(name) { var p = persList(), i = p.indexOf(name); return i < 0 ? p.length : i; }
+  function payColor(name) { return name ? PAY_COL[payIdx(name) % PAY_COL.length] : '#64748B'; }
+  function payInit(name) {
+    if (!name) return '·';
+    var t = String(name).trim(), a = t.charAt(0).toUpperCase();
+    var clash = persList().some(function (q) { return q !== name && String(q).trim().charAt(0).toUpperCase() === a; });
+    return clash ? t.slice(0, 2).toUpperCase() : a;
+  }
+  function avHTML(name) {
+    return '<span class="av" title="' + esc(name || 'Sin dato') + '" style="background:' + payColor(name) + (name ? '' : ';color:#F1F5F9') + '">' + esc(payInit(name)) + '</span>';
+  }
   /* Una línea del historial. opt.x = true → muestra la ✕ para anular (solo administrador, solo en el panel). */
   function movLine(x, opt) {
     opt = opt || {};
@@ -1240,7 +1262,8 @@
     var html = '<div class="' + (anu ? 'anu' : '') + '"><div class="flex justify-between items-center gap-3 mt-1 text-[13px]"><span class="min-w-0 break-words"><span class="lbl">' + esc(fmtDate(x.fp)) + '</span> · ' + esc(lbl) + '</span>' +
       '<span class="flex items-center"><span class="tabular-nums ' + (neg ? 'c-bad' : 'c-ok') + '">' + (neg ? '' : '+') + fmt(x.m) + (anu ? '' : '<span class="lbl"> → ' + fmt(x.pa) + '</span>') + '</span>' +
       (opt.x && !anu && x.id ? '<button type="button" class="xbtn" data-act="anulopen" data-id="' + esc(x.id) + '" aria-label="Anular este movimiento">✕</button>' : '') + '</span></div>' +
-      (anu ? '<div class="lbl" style="font-size:12px">Anulado el ' + esc(fmtDate(x.anu)) + '</div>' : '') + '</div>';
+      (anu ? '<div class="lbl" style="font-size:12px">Anulado el ' + esc(fmtDate(x.anu)) + '</div>' : '') +
+      (x.pago && x.t !== 'Corrección' ? '<div style="margin-top:3px"><span class="pay-chip">' + avHTML(x.pago) + 'Pagó ' + esc(x.pago) + '</span></div>' : '') + '</div>';
     if (opt.x && P.confirm && P.confirm === x.id && !anu) {
       var after = Math.max(0, Math.round(P.r.p - x.m));
       html += '<div class="cfm"><div class="text-[13px]">¿Anular el ' + esc(lbl.toLowerCase()) + ' de <b>' + fmt(Math.abs(x.m)) + '</b> del ' + esc(fmtDate(x.fp)) + '? ' +
@@ -1261,18 +1284,22 @@
   function hid(str) { var h = 0, i; for (i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 
   function renderRegSt() {
-    $('pp-st').innerHTML = [['todos', 'Todos'], ['pend', 'Pendientes'], ['pag', 'Pagados']].map(function (o) {
+    var st = [['todos', 'Todos'], ['pend', 'Pendientes'], ['pag', 'Pagados']].map(function (o) {
       return '<button class="chip ' + (S.regSt === o[0] ? 'on' : '') + '" data-act="regst" data-v="' + o[0] + '">' + o[1] + '</button>';
     }).join('');
+    var pay = [['todos', 'Todos']].concat(persList().map(function (p) { return [p, p]; })).map(function (o) {
+      return '<button class="chip ' + (S.regPay === o[0] ? 'on' : '') + '" data-act="regpay" data-v="' + esc(o[0]) + '">' + esc(o[1]) + '</button>';
+    }).join('');
+    $('pp-st').innerHTML = '<div><span class="lbl" style="margin-right:8px">Estado</span>' + st + '</div>' +
+      '<div><span class="lbl" style="margin-right:8px">Pagó</span>' + pay + '</div>';
   }
 
   function renderReg(animate) {
     var d = S.data; if (!d) return;
-    var oneP = S.ppPerson !== 'Todos';
+    var oneP = false;   // v17: en el registro se filtra por «Pagó», no por dueño del gasto
     var byKey = {}, groups = [];
     var nAnu = 0;
     (d.pagos || []).forEach(function (x) {
-      if (oneP && x.per !== S.ppPerson) return;
       if (x.anu) { nAnu++; if (!S.showAnu) return; }
       var k = pagoKey(x), g = byKey[k];
       if (!g) { g = byKey[k] = { k: k, x: x, items: [] }; groups.push(g); }
@@ -1288,16 +1315,22 @@
       g.p = g.row ? g.row.p : (g.act.length ? g.act[g.act.length - 1].pa : 0);
       g.prior = Math.max(0, Math.round(g.p - sum(g.act, function (x) { return x.m; })));
       g.r = Math.max(0, Math.round(g.x.g - g.p));
+      // Quién puso el dinero: lo que no tiene nombre (antes del registro, abonos antiguos, correcciones) queda en «unk».
+      g.by = {}; var known = 0;
+      g.act.forEach(function (x) { if (x.pago && x.t !== 'Corrección' && x.m > 0) { g.by[x.pago] = (g.by[x.pago] || 0) + x.m; known += x.m; } });
+      g.unk = Math.max(0, Math.round(g.p - known));
+      g.names = Object.keys(g.by).sort(function (a, b) { return payIdx(a) - payIdx(b) || (a < b ? -1 : 1); });
     });
     var totalG = groups.length;
     var toks = qNorm(S.regQ).split(' ').filter(Boolean);
     if (S.regSt === 'pend') groups = groups.filter(function (g) { return g.r > 0; });
     else if (S.regSt === 'pag') groups = groups.filter(function (g) { return g.r === 0; });
     if (toks.length) groups = groups.filter(function (g) {
-      var x = g.x, hay = qNorm([x.rz, x.cat, x.per, x.fd, fmtDate(x.fd), x.g, fmt(x.g)].join(' '));
+      var x = g.x, hay = qNorm([x.rz, x.cat, x.per, x.fd, fmtDate(x.fd), x.g, fmt(x.g), g.names.join(' ')].join(' '));
       return toks.every(function (t) { return hay.indexOf(t) >= 0; });
     });
-    var filtered = toks.length > 0 || S.regSt !== 'todos';
+    if (S.regPay !== 'todos') groups = groups.filter(function (g) { return g.by[S.regPay] > 0; });
+    var filtered = toks.length > 0 || S.regSt !== 'todos' || S.regPay !== 'todos';
     var auto = toks.length > 0 && groups.length <= 2;
     groups.sort(function (a, b) { return a.last.fp < b.last.fp ? 1 : a.last.fp > b.last.fp ? -1 : b.last.i - a.last.i; });
     var shown = groups.slice(0, S.regN);
@@ -1306,7 +1339,7 @@
     var chipAnu = nAnu ? '<button class="chip ' + (S.showAnu ? 'on' : '') + '" data-act="regshow">Mostrar anulados (' + nAnu + ')</button>' : '';
     if (!groups.length && totalG && filtered) {
       html = chipAnu + '<div class="card"><div class="font-medium">No encontré gastos con ese filtro</div>' +
-        '<div class="lbl mt-1">Prueba con otra palabra (razón, categoría, persona o monto) o cambia el estado.</div>' +
+        '<div class="lbl mt-1">Prueba con otra palabra (razón, categoría, persona o monto) o cambia el estado o quién pagó.</div>' +
         (toks.length ? '<button type="button" class="more" data-act="regqclear">Borrar búsqueda</button>' : '') + '</div>';
     } else if (!groups.length && nAnu) {
       html = chipAnu + '<div class="card"><div class="font-medium">Todos los movimientos' + (oneP ? ' de ' + esc(S.ppPerson) : '') + ' están anulados</div>' +
@@ -1320,23 +1353,38 @@
         '<div class="text-[28px] leading-tight font-semibold tabular-nums c-ok">' + fmt(abonado) + '</div>' +
         '<div class="lbl mt-1">' + groups.length + (filtered ? ' de ' + totalG : '') + (groups.length === 1 && !filtered ? ' gasto con movimientos' : ' gastos con movimientos') + '</div></div>' +
         chipAnu +
-        '<div class="lbl mb-2">Toca un gasto para ver todos sus abonos' + (S.userRole === 'admin' ? '; ahí mismo puedes abonar o corregir' : '') + '</div>' +
+        '<div class="lbl mb-2">Toca un gasto para ver todos sus abonos</div>' +
         '<div class="card" style="padding-top:2px;padding-bottom:2px">' + shown.map(function (g) {
-          var x = g.x, pend = g.r > 0, open = S.regOpen[g.k] !== undefined ? !!S.regOpen[g.k] : auto, adm = S.userRole === 'admin' && g.row, nm = g.act.length;
+          var x = g.x, pend = g.r > 0, open = S.regOpen[g.k] !== undefined ? !!S.regOpen[g.k] : auto, nm = g.act.length + (g.prior > 0 ? 1 : 0);
           var det = '';
           if (open) {
-            det = '<div data-xp="reg-' + hid(g.k) + '" class="' + (S.pend.regOpen === g.k ? 'exp-in' : '') + '" style="margin-top:6px;border-top:1px solid rgba(111,145,194,.2);padding-top:6px">' +
+            var parts = [];
+            if (g.unk > 0) parts.push({ n: '', a: g.unk, l: 'Sin dato de quién pagó' });
+            g.names.forEach(function (n) { parts.push({ n: n, a: g.by[n], l: n }); });
+            var pct = function (a) { return x.g > 0 ? Math.min(100, a / x.g * 100) : 0; };
+            var who = parts.length
+              ? '<div class="lbl" style="margin-bottom:6px">Quién puso el dinero</div>' +
+                '<div class="pbar">' + parts.map(function (q) { return '<i style="width:' + pct(q.a).toFixed(1) + '%;background:' + payColor(q.n) + '"></i>'; }).join('') + '</div>' +
+                '<div class="lbl" style="margin-top:8px;line-height:1.9">' + parts.map(function (q) {
+                  return '<div class="flex justify-between gap-3"><span class="min-w-0 break-words"><span class="pdot" style="background:' + payColor(q.n) + '"></span>' + esc(q.l) + '</span>' +
+                    '<span class="tabular-nums" style="color:#F1F5F9;flex:none">' + fmt(q.a) + ' · ' + Math.round(pct(q.a)) + ' %</span></div>';
+                }).join('') + '</div><div class="lbl" style="margin:14px 0 2px">Movimientos</div>'
+              : '';
+            det = '<div data-xp="reg-' + hid(g.k) + '" class="' + (S.pend.regOpen === g.k ? 'exp-in' : '') + '" style="margin-top:6px;border-top:1px solid rgba(111,145,194,.2);padding-top:10px">' + who +
               '<div style="border-left:2px solid #334155;margin:4px 0 2px 2px;padding-left:10px">' +
                 (g.prior > 0 ? '<div class="flex justify-between gap-3 mt-1 text-[13px]"><span class="lbl">Antes del registro</span><span class="tabular-nums c-ok">+' + fmt(g.prior) + '</span></div>' : '') +
                 g.items.map(function (y) { return movLine(y); }).join('') +
-              '</div>' +
-              (adm ? '<button type="button" class="sec" style="margin:10px 0 2px" data-act="payopen" data-n="' + g.row.n + '">Abonar, pagar o corregir</button>' : '') + '</div>';
+              '</div></div>';
           }
+          var circ = (g.unk > 0 ? avHTML('') : '') + g.names.map(avHTML).join('');
+          var puso = S.regPay !== 'todos' && g.by[S.regPay] > 0
+            ? '<div style="margin-top:6px;font-size:12px;color:' + payColor(S.regPay) + '">' + esc(S.regPay) + ' puso ' + fmt(g.by[S.regPay]) + '</div>' : '';
           return '<div class="mv"><div class="rg-h" data-act="regopen" data-k="' + esc(g.k) + '" role="button" tabindex="0" aria-expanded="' + open + '">' +
             '<div class="flex justify-between gap-3"><span class="font-medium min-w-0 break-words">' + esc(x.rz || 'Sin detalle') + '</span><span class="font-medium tabular-nums">' + fmt(x.g) + '</span></div>' +
             '<div class="flex justify-between gap-3 mt-0.5"><span class="lbl min-w-0 break-words">' + [x.per || 'Sin persona', x.cat || 'Sin categoría', 'compra ' + fmtDate(x.fd)].map(esc).join(' · ') + '</span>' +
             '<span class="badge ' + (pend ? 'b-p' : 'b-g') + '">' + (pend ? 'PENDIENTE' : 'PAGADO') + '</span></div>' +
-            '<div class="lbl mt-1">Pagado ' + fmt(g.p) + ' de ' + fmt(x.g) + (pend ? ' · Restante ' + fmt(g.r) : '') + ' · ' + (g.prior > 0 ? 'con registro anterior' : nm + (nm === 1 ? ' movimiento' : ' movimientos')) + '</div>' +
+            '<div class="flex justify-between gap-3 mt-1" style="align-items:center"><span class="lbl min-w-0">Pagado ' + fmt(g.p) + ' de ' + fmt(x.g) + (pend ? ' · Restante ' + fmt(g.r) : '') + ' · ' + nm + (nm === 1 ? ' movimiento' : ' movimientos') + '</span>' +
+            '<span class="flex" style="gap:4px;align-items:center;flex:none">' + (g.names.length >= 2 ? '<span class="tag">Compartida</span>' : '') + circ + '</span></div>' + puso +
             chev(open) + '</div>' + det + '</div>';
         }).join('') + '</div>';
       if (groups.length > shown.length) html += '<button class="more" data-act="regmore">Cargar más (' + (groups.length - shown.length) + ' restantes)</button>';
@@ -1353,11 +1401,10 @@
     ['pp-hero', 'pp-pw', 'pp-list', 'chart'].forEach(function (id) { $(id).classList.toggle('hidden', regMode); });
     $('pp-reg').classList.toggle('hidden', !regMode);
     $('pp-sq').classList.toggle('hidden', !regMode);
+    $('pp-per-l').classList.toggle('hidden', regMode);
     if (regMode) {
       renderRegSt();
-      $('pp-per').innerHTML = ['Todos'].concat(d.persons).map(function (p) {
-        return '<button class="chip ' + (S.ppPerson === p ? 'on' : '') + '" data-act="ppper" data-v="' + esc(p) + '">' + esc(p) + '</button>';
-      }).join('');
+      $('pp-per').innerHTML = '';
       renderReg(animateRows);
       return;
     }
@@ -2920,7 +2967,7 @@
     });
   }
 
-  var P = { open: false, r: null, view: 'abono', busy: false, id: '', fecha: '', confirm: '' };
+  var P = { open: false, r: null, view: 'abono', busy: false, id: '', fecha: '', confirm: '', pago: '' };
   var fmtNum = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
 
   function payRaw() { return $('p-in') ? $('p-in').value.replace(/\D/g, '') : ''; }
@@ -2970,6 +3017,7 @@
         (hist.prior > 0 ? '<div class="flex justify-between gap-3 mt-1 text-[13px]"><span class="lbl">Antes del registro</span><span class="tabular-nums c-ok">+' + fmt(hist.prior) + '</span></div>' : '') +
         hist.items.map(function (x) { return movLine(x, { x: true }); }).join('') + '</div></div>';
     }
+    if (abono) html += '<div class="mt-3"><div class="lbl mb-1">¿Quién paga?</div><div id="p-who"></div></div>';
     if (P.view !== 'set') {
       html += '<div class="mt-3"><div class="lbl mb-1">Fecha del pago</div><input id="p-fecha" class="fld" type="date" aria-label="Fecha del pago" value="' + esc(P.fecha) + '" min="' + esc(r.d) + '" max="' + esc(S.data.today) + '"></div>';
     }
@@ -2995,7 +3043,24 @@
           '<button type="button" class="more" data-act="payclose" style="color:#94A3B8">Cancelar</button>');
     $('pay-body').innerHTML = html;
     if (!abono) $('p-in').value = fmtNum(r.p);
+    renderPayWho();
     renderPayPrev();
+  }
+
+  /* ¿Quién paga? Sale marcado el dueño del gasto; se cambia con un toque. */
+  function renderPayWho() {
+    var el = $('p-who'); if (!el || !P.r) return;
+    var ps = persList(), own = P.r.per;
+    var chips = ps.map(function (p) {
+      var on = P.pago === p, c = payColor(p);
+      return '<button type="button" class="selchip' + (on ? ' on' : '') + '" data-act="paywho" data-v="' + esc(p) + '" aria-pressed="' + on + '"' +
+        (on ? ' style="border-color:' + c + ';background:' + c + '22"' : '') + '>' + avHTML(p) + '<span class="min-w-0 break-words">' + esc(p) + '</span></button>';
+    }).join('');
+    var hint = !own ? 'Este gasto no tiene dueño: elige quién paga.' :
+      !P.pago ? 'Elige quién paga.' :
+      P.pago === own ? 'Marcado automáticamente: el gasto es de ' + own + '. Toca a otra persona si paga ella.' :
+      'El gasto es de ' + own + '; este pago lo hace ' + P.pago + '.';
+    el.innerHTML = '<div class="flex" style="gap:8px;flex-wrap:wrap">' + chips + '</div><div class="lbl" style="margin-top:6px;font-size:11px">' + esc(hint) + '</div>';
   }
 
   function openPay(n) {
@@ -3005,6 +3070,7 @@
     if (!row) return;
     P.r = { n: row.n, d: row.d, g: row.g, p: row.p, r: row.r, per: row.per, rz: row.rz, cat: row.cat, cu: row.cu };
     P.open = true; P.busy = false; P.id = uuid(); P.fecha = S.data.today; P.confirm = '';
+    P.pago = persList().indexOf(row.per) >= 0 ? row.per : '';
     P.view = row.r > 0 ? 'abono' : 'set';
     showEl($('pay'));
     syncLock();
@@ -3067,7 +3133,7 @@
     $('p-err').textContent = '';
     var typed = $('p-in') ? $('p-in').value : '', pview = P.view, pid = P.id;
     var req = {
-      id: pid, mode: mode, monto: mode === 'full' ? 0 : c.v, row: r.n, fecha: fecha,
+      id: pid, mode: mode, monto: mode === 'full' ? 0 : c.v, row: r.n, fecha: fecha, pago: mode === 'set' ? '' : P.pago,
       snap: { d: r.d, g: r.g, p: r.p, per: r.per, rz: r.rz, cat: r.cat, cu: r.cu }
     };
     var find = function () { return S.data && S.data.rows.filter(function (x) { return x.n === r.n && !x.neg; })[0]; };
@@ -3282,6 +3348,8 @@
           renderReg(false);
         });
         break;
+      case 'paywho': if (!P.busy && P.pago !== v) { P.pago = v; buzz(8); renderPayWho(); } break;
+      case 'regpay': if (S.regPay !== v) { S.regPay = v; S.regN = 12; buzz(8); renderRegSt(); renderReg(false); } break;
       case 'regst': if (S.regSt !== v) { S.regSt = v; S.regN = 12; buzz(8); renderRegSt(); renderReg(false); } break;
       case 'regqclear':
         S.regQ = ''; S.regN = 12; $('pp-q').value = ''; $('pp-qx').classList.add('hidden'); renderReg(false);
