@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Index.html v17 — Control de tarjeta de crédito + Patrimonio e inversiones (Dark Fintech, mobile first) -->
+<!-- Index.html v18 — Control de tarjeta de crédito + Patrimonio e inversiones (Dark Fintech, mobile first) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -1145,26 +1145,29 @@
     var usePct = pct(usado, S.cupo);
     var useCol = usePct >= 90 ? '#F87171' : usePct >= 70 ? '#FBBF24' : '#38BDF8';
 
+    // v18: Gastado, Pagado, Falta por pagar y Cupo disponible juntos, arriba del Resumen.
+    // Gastado/Pagado/Falta siguen a la persona elegida; el cupo es de toda la tarjeta.
+    var gastado = sum(sel, function (r) { return r.g; });
+    var pagado = gastado - falt;
+    var paidPct = gastado > 0 ? Math.max(0, Math.min(100, pagado / gastado * 100)) : 0;
+    var oneP = S.person !== 'Todos';
     $('r-hero').innerHTML =
       '<div class="card">' +
-        '<div class="lbl">Faltante por pagar</div>' +
+        '<div class="grid grid-cols-2 gap-3">' +
+          '<div><div class="lbl">Gastado</div><div class="text-[22px] font-semibold tabular-nums mt-0.5">' + cu('r-gas', gastado) + '</div></div>' +
+          '<div><div class="lbl">Pagado</div><div class="text-[22px] font-semibold tabular-nums mt-0.5 c-ok">' + cu('r-pag', pagado) + '</div></div>' +
+        '</div>' +
+        '<div class="bar mt-2"><i style="width:' + paidPct.toFixed(1) + '%;background:#34D399"></i></div>' +
+        '<div class="lbl mt-1">' + (gastado > 0 ? Math.round(paidPct) + ' % de lo gastado ya está pagado' : 'Sin gastos en este rango') + (oneP ? ' · solo ' + esc(S.person) : '') + '</div>' +
+        '<div style="border-top:1px solid #334155;margin:14px 0 12px"></div>' +
+        '<div class="lbl">Falta por pagar' + (oneP ? ' · solo ' + esc(S.person) : '') + '</div>' +
         '<div class="text-[34px] leading-tight font-semibold tabular-nums">' + cu('r-falt', falt) + '</div>' +
-        '<div class="flex justify-between mt-3 text-[13px]"><span class="lbl">Cupo disponible</span><span class="font-medium tabular-nums">' + cu('r-cupo', cupoD) + '</span></div>' +
+        '<div style="border-top:1px solid #334155;margin:14px 0 12px"></div>' +
+        '<div class="flex justify-between gap-2 text-[13px]"><span class="lbl">Cupo disponible' + (oneP ? ' · de toda la tarjeta' : '') + '</span><span class="font-medium tabular-nums">' + cu('r-cupo', cupoD) + '</span></div>' +
         '<div class="bar mt-2"><i style="width:' + usePct.toFixed(1) + '%;background:' + useCol + '"></i></div>' +
         '<div class="lbl mt-1">' + fmtP(usePct) + '% de ' + fmt(S.cupo) + ' en uso</div>' +
       '</div>';
-
-    if (S.person !== 'Todos') {
-      $('r-grid').innerHTML = '';
-      return;
-    }
-    var gastado = sum(sel, function (r) { return r.g; });
-    var pagado = gastado - falt;
-    $('r-grid').innerHTML =
-      '<div class="grid grid-cols-2 gap-3">' +
-        '<div class="card" style="margin-bottom:0"><div class="lbl">Gastado</div><div class="text-[20px] font-semibold tabular-nums mt-0.5">' + cu('r-gas', gastado) + '</div></div>' +
-        '<div class="card" style="margin-bottom:0"><div class="lbl">Pagado</div><div class="text-[20px] font-semibold tabular-nums mt-0.5 c-ok">' + cu('r-pag', pagado) + '</div></div>' +
-      '</div><div style="height:12px"></div>';
+    $('r-grid').innerHTML = '';
   }
 
   function movHTML(r) {
