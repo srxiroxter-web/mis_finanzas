@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Index.html v18 — Control de tarjeta de crédito + Patrimonio e inversiones (Dark Fintech, mobile first) -->
+<!-- Index.html v19 — Control de tarjeta de crédito + Patrimonio e inversiones (Dark Fintech, mobile first) -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -468,7 +468,7 @@
 
   </main>
 
-  <nav class="z-20" style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#0F172A;border-top:1px solid #334155;padding-bottom:env(safe-area-inset-bottom)">
+  <nav id="main-nav" class="z-20" style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#0F172A;border-top:1px solid #334155;padding-bottom:env(safe-area-inset-bottom)">
     <div id="nav-ind"></div>
     <div class="flex" id="main-nav-buttons">
       <button class="nb on flex-1 flex flex-col items-center gap-0.5 py-2 text-[11px]" data-act="nav" data-v="resumen">
@@ -729,9 +729,11 @@
           $('app-title').textContent = 'Bienvenido ' + user.name;
           // Los datos de Patrimonio e Inversiones se piden y se dibujan solo después de entrar como administrador.
           loadAdminCache(); renderInv(); renderPat(); refreshInv(); refreshPat();
+          if (S.data) renderAll();   // v19: antes de entrar no se dibuja nada; aquí se dibuja todo
         } else {
           $('app-title').textContent = 'Bienvenida ' + user.name;
           aplicarRestriccionesLectura();
+          setView('pp');
           try { window.localStorage.removeItem(CK_INV); window.localStorage.removeItem(CK_PAT); } catch (e) {}
           if (S.data) renderAll();   // los datos pudieron dibujarse antes de entrar: se vuelven a dibujar sin los toques de administrador
         }
@@ -751,16 +753,13 @@
   }
 
   function aplicarRestriccionesLectura() {
-    var histBtn = $('nav-hist');
-    var invBtn = $('nav-inv');
-    var patBtn = $('nav-pat');
-    if (histBtn) histBtn.style.display = 'none';
-    if (invBtn) invBtn.style.display = 'none';
-    if (patBtn) patBtn.style.display = 'none';
-    var ind = $('nav-ind');
-    if (ind) ind.style.width = '50%';
-    var fabw = $('fabw');
-    if (fabw) fabw.style.display = 'none';
+    // v19: el usuario de solo lectura (Marcela) ve únicamente «Por pagar» (con su Registro de pagos).
+    // Lo demás no se dibuja, y lo que pudiera haber quedado dibujado se vacía.
+    var nav = $('main-nav'); if (nav) nav.style.display = 'none';
+    var fabw = $('fabw'); if (fabw) fabw.style.display = 'none';
+    ['v-resumen', 'v-hist', 'v-inv', 'v-pat'].forEach(function (id) { var el = $(id); if (el) el.classList.add('hidden'); });
+    ['rng-chips', 'per-chips', 'mv-chips', 'r-hero', 'r-pace', 'r-forecast', 'r-grid', 'r-movs', 'chart',
+     'h-kpis', 'h-months', 'h-recur', 'h-cats', 'h-top', 'hs-out', 'inv-body', 'pat-body'].forEach(function (id) { var el = $(id); if (el) el.innerHTML = ''; });
   }
 
   /* ===================== Animaciones y Fluidez ===================== */
@@ -3298,6 +3297,8 @@
   }
 
   function renderAll() {
+    if (!S.authed) return;                       // v19: nada se dibuja antes de entrar con el PIN
+    if (S.userRole === 'read') { renderPP(); runCounts(); return; }   // solo «Por pagar»
     renderChips(); renderResumen(); renderPace(); renderForecast(); renderMovs(); renderPP();
     if (S.userRole === 'admin') {
       renderChart(); renderHist(); renderMonths(); renderRecur(); renderSearch();
@@ -3307,7 +3308,7 @@
 
   var VIEWS = ['resumen', 'pp', 'hist', 'inv', 'pat'];
   function setView(v) {
-    if (S.userRole === 'read' && (v === 'hist' || v === 'inv' || v === 'pat')) return;
+    if (S.userRole === 'read' && v !== 'pp') return;   // v19: solo «Por pagar»
 
     var prevIdx = VIEWS.indexOf(S.view), idx = VIEWS.indexOf(v);
     S.view = v;
