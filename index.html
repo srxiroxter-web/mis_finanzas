@@ -278,6 +278,9 @@
   @keyframes viewDrop { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: none; } }
   .month-bar-fill { transform-origin: center bottom; animation: barGrow .65s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes barGrow { from { transform: scaleY(0); opacity: .35; } to { transform: scaleY(1); opacity: 1; } }
+  .avg-line { position:absolute; left:0; right:0; height:0; border-top:2px dashed #F6B85E; pointer-events:none; transform-origin:left center; animation: avgIn .7s .35s cubic-bezier(.2,.8,.2,1) both; }
+  .avg-line.still { animation:none; }
+  @keyframes avgIn { from { transform: scaleX(0); opacity:0; } to { transform: scaleX(1); opacity:1; } }
   .chart-draw { transition: stroke-dashoffset .95s cubic-bezier(.2,.8,.2,1); }
   
   html {
@@ -1843,7 +1846,7 @@
       note = p === 0 ? 'en tu promedio' : p + '% ' + (val > avg ? 'sobre' : 'bajo') + ' tu promedio';
     } else note = '';
 
-    var mx = Math.max.apply(null, list.map(function (m) { return agg[m] || 0; }).concat([1]));
+    var mx = Math.max.apply(null, list.map(function (m) { return agg[m] || 0; }).concat([1, avg]));
     var step = Math.max(1, Math.ceil(n / 12));
     var bars = list.map(function (m, i) {
       var h = Math.max(2, (agg[m] || 0) / mx * 100);
@@ -1862,9 +1865,13 @@
           }).join('') + '</span></div>' +
         '<div class="text-[13px] mt-2"><span class="font-medium">' + pkLabel(selM) + '</span> <span class="lbl">·</span> <span class="tabular-nums">' + fmt(val) + '</span>' +
           (note ? ' <span class="lbl">· ' + esc(note) + '</span>' : '') + '</div>' +
-        '<div style="display:flex;align-items:flex-end;gap:' + (n > 18 ? 2 : 5) + 'px;height:110px;margin-top:10px">' + bars + '</div>' +
+        '<div style="position:relative;height:110px;margin-top:10px">' +
+          '<div style="display:flex;align-items:flex-end;gap:' + (n > 18 ? 2 : 5) + 'px;height:100%">' + bars + '</div>' +
+          (avg > 0 ? '<div class="avg-line' + (animateMonthBars ? '' : ' still') + '" style="bottom:' + (avg / mx * 100).toFixed(1) + '%"></div>' : '') +
+        '</div>' +
         '<div style="display:flex;gap:' + (n > 18 ? 2 : 5) + 'px;margin-top:4px">' + labels + '</div>' +
-        '<div class="lbl mt-2">Toca una barra para ver ese mes. Meses completos; el promedio no incluye el mes en curso.</div>' +
+        (avg > 0 ? '<div class="text-[12px] mt-2"><span style="color:#F6B85E;letter-spacing:1px">╍╍</span> <span class="lbl">Promedio mensual</span> <span class="font-medium tabular-nums">' + fmt(avg) + '</span> <span class="lbl">· ' + done.length + ' meses completos</span></div>' : '') +
+        '<div class="lbl mt-1">Toca una barra para ver ese mes. Meses completos; el promedio no incluye el mes en curso.</div>' +
       '</div>';
   }
 
