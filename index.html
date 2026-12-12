@@ -61,6 +61,10 @@
   .pay-chip { display:inline-flex; align-items:center; gap:5px; font-size:12px; padding:2px 9px 2px 3px; border-radius:999px; border:1px solid #334155; color:#F1F5F9; white-space:nowrap; }
   .tag { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:500; background:rgba(167,139,250,.16); color:#C4B5FD; white-space:nowrap; }
   .flag { border-radius:2px; box-shadow:0 0 0 1px rgba(128,148,180,.45); vertical-align:-2px; flex:none; }
+  .etabs { display:flex; gap:6px; margin:12px 0 6px; }
+  .etab { border:1px solid rgba(111,145,194,.3); border-radius:999px; padding:4px 12px; font-size:12px; color:#9fb2d1; background:transparent; }
+  .etab.on { background:linear-gradient(90deg,#27C8FF,#3b82f6); color:#06202f; font-weight:700; border-color:transparent; }
+  .emore { display:block; width:100%; text-align:center; font-size:12px; color:#7dd3fc; background:none; border:0; padding:8px 0 2px; }
   .flags { display:inline-flex; align-items:center; gap:3px; margin-left:6px; vertical-align:middle; }
   .pbar { display:flex; height:8px; border-radius:999px; overflow:hidden; background:#0F172A; border:1px solid #334155; }
   .pbar i { display:block; height:100%; }
@@ -684,7 +688,7 @@
     cut: 20, cupo: 0,
     inv: null, invRaw: '', invErr: '', invBusy: false,
     invAll: false, invChartN: 6, invSel: null,
-    invF: 'todo', etfOpen: '', coopOpen: '', vendOpen: false, twrHelp: false, resAll: false, ctlAll: false, ieN: 6, ieSel: null, ieMode: 'mes',
+    invF: 'todo', etfOpen: '', etfTab: {}, etfAll: {}, coopOpen: '', vendOpen: false, twrHelp: false, resAll: false, ctlAll: false, ieN: 6, ieSel: null, ieMode: 'mes',
     pat: null, patRaw: '', patErr: '', patBusy: false, patLast: 0, invLast: 0, authed: false,
     patOpen: '', patN: 6, patSel: null, etfN: 6, etfSel: null, debtOpen: false, movAll: false,
     userRole: 'admin', pend: {}, catsClosing: false, qHad: false
@@ -2393,29 +2397,87 @@ var FL = {
  ES:'<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
  DK:'<rect width="30" height="20" fill="#C8102E"/><path d="M10.5 0V20M0 10H30" stroke="#fff" stroke-width="3"/>',
  SE:'<rect width="30" height="20" fill="#006AA7"/><path d="M10 0V20M0 10H30" stroke="#FECC00" stroke-width="4"/>',
- MX:'<rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE1126"/><circle cx="15" cy="10" r="2.2" fill="#9C6B2E"/>'
+ MX:'<rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE1126"/><circle cx="15" cy="10" r="2.2" fill="#9C6B2E"/>',
+ ZA:'<rect width="30" height="10" fill="#E03C31"/><rect y="10" width="30" height="10" fill="#001489"/><path d="M0 1.5L11.5 10L0 18.5M11.5 10H30" stroke="#fff" stroke-width="6.4" fill="none"/><path d="M0 1.5L11.5 10L0 18.5M11.5 10H30" stroke="#007749" stroke-width="3.8" fill="none"/><polygon points="0,3.6 8.6,10 0,16.4" fill="#000" stroke="#FFB81C" stroke-width="1.2"/>',
+ SA:'<rect width="30" height="20" fill="#006C35"/><path d="M8 7.2H22" stroke="#fff" stroke-width="1.6" stroke-dasharray="1.6 .9"/><path d="M8.5 14.2H21.5" stroke="#fff" stroke-width="1"/><path d="M8.5 14.2l1.4-1.1M8.5 14.2l1.4 1.1" stroke="#fff" stroke-width=".8"/>',
+ AE:'<rect width="30" height="6.7" fill="#00732F"/><rect y="6.7" width="30" height="6.6" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#000"/><rect width="7.5" height="20" fill="#FF0000"/>',
+ PL:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>'
 };
 function flag(c,h){h=h||13;var w=Math.round(h*1.5);c=String(c||'').toUpperCase();
   var body=FL[c]||'<rect width="30" height="20" fill="#334155"/><text x="15" y="13.5" font-size="9" font-weight="700" fill="#CBD5E1" text-anchor="middle" font-family="Arial,sans-serif">'+c+'</text>';
   return '<svg class="flag" width="'+w+'" height="'+h+'" viewBox="0 0 30 20" role="img" aria-label="'+c+'">'+body+'</svg>';}
-var PAIS={US:'Estados Unidos',GB:'Reino Unido',CH:'Suiza',DE:'Alemania',FR:'Francia',JP:'Japón',CN:'China',IN:'India',TW:'Taiwán',KR:'Corea del Sur',BR:'Brasil',NL:'Países Bajos',IT:'Italia',ES:'España',DK:'Dinamarca',SE:'Suecia',MX:'México'};
+var PAIS={US:'Estados Unidos',GB:'Reino Unido',CH:'Suiza',DE:'Alemania',FR:'Francia',JP:'Japón',CN:'China',IN:'India',TW:'Taiwán',KR:'Corea del Sur',BR:'Brasil',NL:'Países Bajos',IT:'Italia',ES:'España',DK:'Dinamarca',SE:'Suecia',MX:'México',ZA:'Sudáfrica',SA:'Arabia Saudita',AE:'Emiratos Árabes',PL:'Polonia'};
 
   function etfFlagsHTML(it, max) {
     var ps = (it.paises || []).slice(0, max || 4);
     return ps.length ? '<span class="flags">' + ps.map(function (p) { return flag(p.c, 12); }).join('') + '</span>' : '';
   }
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  /* «2026-11» → meses transcurridos hasta hoy (o null si no hay fecha). */
+  function datosEdad(ym) {
+    var m = /^(\d{4})-(\d{2})$/.exec(ym || ''); if (!m) return null;
+    var n = new Date();
+    return (n.getFullYear() - (+m[1])) * 12 + (n.getMonth() + 1 - (+m[2]));
+  }
+  function etfStale(it) { var e = datosEdad(it.datos); return e !== null && e >= 3; }
+  function etfTabs(it) {
+    var t = [];
+    if ((it.paises || []).length) t.push(['pais', 'País']);
+    if ((it.sectores || []).length) t.push(['sec', 'Sector']);
+    if ((it.principales || []).length) t.push(['top', 'Principales']);
+    return t;
+  }
   function paisesHTML(it, col) {
-    var ps = it.paises || [];
-    if (!ps.length) return '';
-    var tot = sum(ps, function (p) { return p.p; }), otros = Math.round((100 - tot) * 10) / 10;
-    var row = function (ic, nombre, p, c) {
-      return '<div class="py-1"><div class="flex justify-between items-center text-[13px]"><span class="flex items-center gap-2">' + ic + '<span>' + esc(nombre) + '</span></span>' +
-        '<span class="tabular-nums">' + fmtP(p) + ' %</span></div>' +
+    var tabs = etfTabs(it);
+    if (!tabs.length) return '';
+    var ps = it.paises || [], key = it.t;
+    var uno = ps.length === 1 && ps[0].p >= 99;
+    var cur = S.etfTab[key];
+    if (!cur || !tabs.some(function (t) { return t[0] === cur; })) {
+      cur = (uno && tabs.some(function (t) { return t[0] === 'sec'; })) ? 'sec' : tabs[0][0];
+    }
+    var all = !!S.etfAll[key + '|' + cur], N = 5;
+    var row = function (ic, nombre, p, c, rank) {
+      return '<div class="py-1"><div class="flex justify-between items-center text-[13px]"><span class="flex items-center gap-2 min-w-0">' +
+        (rank ? '<span class="lbl tabular-nums" style="width:18px;text-align:right;flex:none">' + rank + '</span>' : '') + ic + '<span class="break-words">' + esc(nombre) + '</span></span>' +
+        '<span class="tabular-nums" style="flex:none;margin-left:8px">' + fmtP(p) + ' %</span></div>' +
         '<div class="bar mt-1" style="height:5px"><i style="width:' + Math.max(0, Math.min(100, p)).toFixed(1) + '%;background:' + c + '"></i></div></div>';
     };
-    return '<div class="lbl mt-3 mb-1">Dónde invierte</div>' +
-      ps.map(function (p) { return row(flag(p.c, 13), PAIS[p.c] || p.c, p.p, col); }).join('') +
-      (otros >= 0.5 ? row('<span class="flag" style="display:inline-block;width:20px;height:13px;background:#334155;box-shadow:0 0 0 1px rgba(128,148,180,.45)"></span>', 'Otros países', otros, '#64748B') : '');
+    var more = function (n, txt) {
+      return '<button type="button" class="emore" data-act="etfall" data-k="' + esc(key) + '" data-v="' + cur + '">' + (all ? 'Ver menos ▴' : 'Ver los ' + n + ' ' + txt + ' ▾') + '</button>';
+    };
+    var body = '';
+    if (cur === 'pais') {
+      var tot = sum(ps, function (p) { return p.p; }), otros = Math.round((100 - tot) * 10) / 10;
+      var vis = all ? ps : ps.slice(0, N);
+      body = vis.map(function (p) { return row(flag(p.c, 13), PAIS[p.c] || p.c, p.p, col); }).join('');
+      if ((all || ps.length <= N) && otros >= 0.5) {
+        body += row('<span class="flag" style="display:inline-block;width:20px;height:13px;background:#334155;box-shadow:0 0 0 1px rgba(128,148,180,.45)"></span>', 'Otros países', otros, '#64748B');
+      }
+      if (ps.length > N) body += more(ps.length, 'países y otros');
+    } else if (cur === 'sec') {
+      var sc = it.sectores, vs = all ? sc : sc.slice(0, N);
+      body = vs.map(function (p) { return row('', p.n, p.p, col); }).join('');
+      if (!all && sc.length > N) {
+        var rest = sum(sc.slice(N), function (p) { return p.p; });
+        body += '<div class="lbl" style="margin-top:4px">Otros ' + (sc.length - N) + ' sectores · ' + fmtP(rest) + ' %</div>';
+      }
+      if (sc.length > N) body += more(sc.length, 'sectores');
+    } else {
+      var tp = it.principales, tt = sum(tp, function (p) { return p.p; });
+      body = '<div class="lbl" style="margin:2px 0 4px">Las ' + tp.length + ' mayores posiciones suman <b style="color:#F1F5F9">' + fmtP(tt) + ' %</b></div>' +
+        tp.map(function (p, k) { return row('', p.n, p.p, col, k + 1); }).join('');
+    }
+    var foot = '', e = datosEdad(it.datos);
+    if (it.datos) {
+      var m = /^(\d{4})-(\d{2})$/.exec(it.datos), fu = /ishares/i.test(it.name || '') ? 'iShares' : /xtrackers/i.test(it.name || '') ? 'Xtrackers' : '';
+      foot = '<div class="lbl" style="font-size:11px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(111,145,194,.18)">Datos de ' + MESES[+m[2] - 1] + ' ' + m[1] + (fu ? ' · fuente: ' + fu : '') + '</div>';
+      if (e !== null && e >= 3) foot += '<div class="text-[11px]" style="color:#FBBF24;margin-top:3px">Hace ' + e + ' meses · toca actualizar estos datos en la hoja «Descr. ETF»</div>';
+    }
+    return '<div class="lbl mt-3">Dónde invierte</div>' +
+      (tabs.length > 1 ? '<div class="etabs">' + tabs.map(function (t) {
+        return '<button type="button" class="etab' + (t[0] === cur ? ' on' : '') + '" data-act="etfseg" data-k="' + esc(key) + '" data-v="' + t[0] + '">' + t[1] + '</button>';
+      }).join('') + '</div>' : '<div style="height:4px"></div>') + body + foot;
   }
 
   function etfItemHTML(it, i, x) {
@@ -2446,7 +2508,7 @@ var PAIS={US:'Estados Unidos',GB:'Reino Unido',CH:'Suiza',DE:'Alemania',FR:'Fran
     }
     return '<div class="card"><div class="tap" data-act="etfopen" data-v="' + esc(it.t) + '" style="cursor:pointer">' +
       '<div class="flex justify-between items-start gap-2"><div class="min-w-0"><div class="text-[14px] font-medium break-words"><span style="color:' + col + '">●</span> ' + esc(it.name) + '</div>' +
-      '<div class="lbl">' + esc(it.t) + ' · ' + fmtQ(it.cuotas) + ' cuotas' + etfFlagsHTML(it, 4) + '</div></div>' +
+      '<div class="lbl">' + esc(it.t) + ' · ' + fmtQ(it.cuotas) + ' cuotas' + etfFlagsHTML(it, 4) + (etfStale(it) ? '<span title="Datos por actualizar" style="color:#FBBF24;margin-left:6px">●</span>' : '') + '</div></div>' +
       '<div class="text-right" style="flex:none"><div class="text-[16px] font-semibold tabular-nums">' + fmt(it.valor) + '</div><div class="lbl">' + fmtP(it.peso) + ' % de tus ETF</div></div></div>' +
       '<div class="flex justify-between mt-1 text-[12px]"><span class="lbl">Retorno total</span><span class="tabular-nums ' + sgnCls(it.total) + '">' + sgn(it.total) + '</span></div>' + chev(open) + '</div>' +
       (open ? '<div data-xp="etf-' + esc(it.t) + '" class="' + (S.pend.etfOpen === it.t ? 'exp-in' : '') + '" style="margin-top:4px;border-top:1px solid rgba(111,145,194,.2);padding-top:8px">' + det + '</div>' : '') + '</div>';
@@ -3486,6 +3548,10 @@ var PAIS={US:'Estados Unidos',GB:'Reino Unido',CH:'Suiza',DE:'Alemania',FR:'Fran
       case 'etfopen':
         togglePanel('etf-' + v, function () { S.etfOpen = S.etfOpen === v ? '' : v; S.pend.etfOpen = S.etfOpen || null; renderInv(); });
         break;
+      case 'etfseg':
+        S.etfTab[t.dataset.k] = v; buzz(6); renderInv(); break;
+      case 'etfall':
+        S.etfAll[t.dataset.k + '|' + v] = !S.etfAll[t.dataset.k + '|' + v]; renderInv(); break;
       case 'coopopen':
         togglePanel('coop-' + v, function () { S.coopOpen = S.coopOpen === v ? '' : v; S.pend.coopOpen = S.coopOpen || null; renderInv(); });
         break;
