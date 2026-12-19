@@ -239,17 +239,23 @@
   .pv { background: rgba(5, 14, 29, .86) !important; border: 1px solid rgba(111,145,194,.12); border-radius: 12px !important; }
   .pv b { color: #f0f7ff !important; }
   .more { color: #4bcaff !important; }
+  .cfm .sbtn { background: linear-gradient(145deg, #ff9a9a, #f05252) !important; border-color: #F87171 !important; color: #2a0707 !important; box-shadow: 0 6px 18px rgba(240,82,82,.28) !important; }
   nav.z-20 {
-    background: rgba(7, 14, 29, .91) !important;
-    border-top: 1px solid rgba(104, 145, 206, .22) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    backdrop-filter: blur(20px) saturate(150%);
-    box-shadow: 0 -10px 28px rgba(0,0,0,.18);
+    background: rgba(9, 17, 34, .86) !important;
+    border: 1px solid rgba(120, 160, 220, .30) !important;
+    border-radius: 30px !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.25);
   }
   .nb { color: #8198bb !important; }
   .nb.on { color: #4bcaff !important; }
   .nb.on svg { filter: drop-shadow(0 0 6px rgba(39,200,255,.42)); }
-  #nav-ind { background: linear-gradient(90deg, #27c8ff, #8c78ff) !important; box-shadow: 0 0 14px rgba(39,200,255,.5); border-radius: 0 0 3px 3px; }
+  #nav-ind { background: none !important; top:5px !important; bottom:5px; height:auto !important; box-shadow:none !important; pointer-events:none; }
+  #nav-ind::after { content:''; position:absolute; inset:0 4px; border-radius:24px; background: rgba(39,200,255,.12); border:1px solid rgba(75,202,255,.34); box-shadow: 0 0 16px rgba(39,200,255,.14) inset; }
+  #nav-ind { transition: transform .5s cubic-bezier(.34,1.32,.64,1) !important; }
+  #main-nav-buttons { position:relative; padding:5px 0; }
+  #main-nav-buttons .nb { padding-top:7px; padding-bottom:7px; }
   #fab {
     background: linear-gradient(145deg, #28d0ff, #287aff) !important;
     color: #031426 !important;
@@ -372,7 +378,7 @@
   </div>
 </div>
 
-<div id="app" class="mx-auto w-full max-w-[440px] min-h-screen relative" style="padding-bottom:calc(84px + env(safe-area-inset-bottom))">
+<div id="app" class="mx-auto w-full max-w-[440px] min-h-screen relative" style="padding-bottom:calc(108px + env(safe-area-inset-bottom))">
 
   <header class="sticky top-0 z-10 px-4 pt-3 pb-3" style="background:#0F172A;border-bottom:1px solid #1E293B">
     <div class="flex items-center justify-between">
@@ -477,7 +483,7 @@
 
   </main>
 
-  <nav id="main-nav" class="z-20" style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#0F172A;border-top:1px solid #334155;padding-bottom:env(safe-area-inset-bottom)">
+  <nav id="main-nav" class="z-20" style="position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:416px;background:#0F172A;border:1px solid #334155">
     <div id="nav-ind"></div>
     <div class="flex" id="main-nav-buttons">
       <button class="nb on flex-1 flex flex-col items-center gap-0.5 py-2 text-[11px]" data-act="nav" data-v="resumen">
@@ -505,14 +511,14 @@
 </div>
 
 <!-- Botón + para registrar un gasto -->
-<div id="fabw" class="hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));width:100%;max-width:440px;padding:0 16px;display:flex;justify-content:flex-end;pointer-events:none;z-index:15">
+<div id="fabw" class="hidden" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));width:100%;max-width:440px;padding:0 16px;display:flex;justify-content:flex-end;pointer-events:none;z-index:15">
   <button id="fab" data-act="addopen" aria-label="Registrar gasto" style="pointer-events:auto;width:54px;height:54px;border-radius:50%;background:#38BDF8;color:#0F172A;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45)">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
   </button>
 </div>
 
 <!-- Aviso después de guardar -->
-<div id="toast" class="hidden" style="position:fixed;left:0;right:0;margin:0 auto;bottom:calc(76px + env(safe-area-inset-bottom));width:100%;max-width:440px;padding:0 16px;z-index:30">
+<div id="toast" class="hidden" style="position:fixed;left:0;right:0;margin:0 auto;bottom:calc(98px + env(safe-area-inset-bottom));width:100%;max-width:440px;padding:0 16px;z-index:30">
   <div id="toast-box" style="background:#1E293B;border:1px solid #34D399;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px">
     <div style="flex:1;min-width:0"><div id="toast-t" class="font-medium"></div><div id="toast-s" class="lbl break-words"></div></div>
     <button id="toast-u" class="hidden c-acc font-medium" data-act="undo" style="font-size:14px;padding:6px 4px">Deshacer</button>
@@ -1272,15 +1278,16 @@
     var anu = !!x.anu;
     var html = '<div class="' + (anu ? 'anu' : '') + '"><div class="flex justify-between items-center gap-3 mt-1 text-[13px]"><span class="min-w-0 break-words"><span class="lbl">' + esc(fmtDate(x.fp)) + '</span> · ' + esc(lbl) + '</span>' +
       '<span class="flex items-center"><span class="tabular-nums ' + (neg ? 'c-bad' : 'c-ok') + '">' + (neg ? '' : '+') + fmt(x.m) + (anu ? '' : '<span class="lbl"> → ' + fmt(x.pa) + '</span>') + '</span>' +
-      (opt.x && !anu && x.id ? '<button type="button" class="xbtn" data-act="anulopen" data-id="' + esc(x.id) + '" aria-label="Anular este movimiento">✕</button>' : '') + '</span></div>' +
+      (opt.x && !anu && x.id ? '<button type="button" class="xbtn" data-act="' + (opt.reg ? 'ranulopen' : 'anulopen') + '" data-id="' + esc(x.id) + '" aria-label="Anular este movimiento">✕</button>' : '') + '</span></div>' +
       (anu ? '<div class="lbl" style="font-size:12px">Anulado el ' + esc(fmtDate(x.anu)) + '</div>' : '') +
       (x.pago && x.t !== 'Corrección' ? '<div style="margin-top:3px"><span class="pay-chip">' + avHTML(x.pago) + 'Pagó ' + esc(x.pago) + '</span></div>' : '') + '</div>';
-    if (opt.x && P.confirm && P.confirm === x.id && !anu) {
-      var after = Math.max(0, Math.round(P.r.p - x.m));
+    var cf = opt.reg ? R.confirm : P.confirm, rr = opt.reg ? opt.r : P.r;
+    if (opt.x && cf && cf === x.id && !anu) {
+      var after = Math.max(0, Math.round(rr.p - x.m));
       html += '<div class="cfm"><div class="text-[13px]">¿Anular el ' + esc(lbl.toLowerCase()) + ' de <b>' + fmt(Math.abs(x.m)) + '</b> del ' + esc(fmtDate(x.fp)) + '? ' +
-        'El gasto pasará de <b>' + fmt(P.r.p) + '</b> pagados a <b>' + fmt(after) + '</b> y volverá a deber <b>' + fmt(P.r.g - after) + '</b>.</div>' +
-        '<div class="flex gap-2 mt-3"><button type="button" class="sec" style="flex:1;margin:0" data-act="anulno">Cancelar</button>' +
-        '<button type="button" class="sbtn" style="flex:1;margin:0;background:#F87171;border-color:#F87171;color:#0F172A" data-act="anulyes" id="p-anular">Anular</button></div>' +
+        'El gasto pasará de <b>' + fmt(rr.p) + '</b> pagados a <b>' + fmt(after) + '</b> y volverá a deber <b>' + fmt(rr.g - after) + '</b>.</div>' +
+        '<div class="flex gap-2 mt-3"><button type="button" class="sec" style="flex:1;margin:0" data-act="' + (opt.reg ? 'ranulno' : 'anulno') + '">Cancelar</button>' +
+        '<button type="button" class="sbtn" style="flex:1;margin:0;background:#F87171;border-color:#F87171;color:#0F172A" data-act="' + (opt.reg ? 'ranulyes' : 'anulyes') + '" id="p-anular">Anular</button></div>' +
         '<div id="p-aerr" class="text-[13px] c-bad" role="alert"></div></div>';
     }
     return html;
@@ -1384,7 +1391,7 @@
             det = '<div data-xp="reg-' + hid(g.k) + '" class="' + (S.pend.regOpen === g.k ? 'exp-in' : '') + '" style="margin-top:6px;border-top:1px solid rgba(111,145,194,.2);padding-top:10px">' + who +
               '<div style="border-left:2px solid #334155;margin:4px 0 2px 2px;padding-left:10px">' +
                 (g.prior > 0 ? '<div class="flex justify-between gap-3 mt-1 text-[13px]"><span class="lbl">Antes del registro</span><span class="tabular-nums c-ok">+' + fmt(g.prior) + '</span></div>' : '') +
-                g.items.map(function (y) { return movLine(y); }).join('') +
+                g.items.map(function (y) { return movLine(y, S.userRole === 'read' || !g.row ? {} : { x: true, reg: true, r: g.row }); }).join('') +
               '</div></div>';
           }
           var circ = (g.unk > 0 ? avHTML('') : '') + g.names.map(avHTML).join('');
@@ -3085,6 +3092,7 @@ var PAIS={US:'Estados Unidos',GB:'Reino Unido',CH:'Suiza',DE:'Alemania',FR:'Fran
     });
   }
 
+  var R = { confirm: '', busy: false };   /* anular un movimiento desde «Registro de pagos» */
   var P = { open: false, r: null, view: 'abono', busy: false, id: '', fecha: '', confirm: '', pago: '' };
   var fmtNum = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
 
@@ -3231,6 +3239,29 @@ var PAIS={US:'Estados Unidos',GB:'Reino Unido',CH:'Suiza',DE:'Alemania',FR:'Fran
       forceRefresh();
     }).catch(function (err) {
       P.busy = false; if ($('p-anular')) { $('p-anular').disabled = false; $('p-anular').textContent = 'Anular'; }
+      if ($('p-aerr')) $('p-aerr').textContent = 'No supe si se anuló (' + errText(err) + '). Revisa el registro.';
+      forceRefresh();
+    });
+  }
+
+  function anularReg() {
+    if (R.busy || !R.confirm || S.userRole === 'read') return;
+    var id = R.confirm;
+    var x = ((S.data && S.data.pagos) || []).filter(function (q) { return q.id === id && !q.anu; })[0];
+    var r = x && (S.data.rows || []).filter(function (q) { return !q.neg && gastoKey(q) === pagoKey(x); })[0];
+    if (!x || !r) { R.confirm = ''; renderReg(); return; }
+    R.busy = true; $('p-anular').disabled = true; $('p-anular').textContent = 'Anulando…';
+    api('anularPago', { id: id, row: r.n, snap: { d: r.d, g: r.g, p: r.p, per: r.per, rz: r.rz, cat: r.cat, cu: r.cu } }, 30000).then(function (res) {
+      R.busy = false;
+      if (!res || res.ok !== true) { $('p-anular').disabled = false; $('p-anular').textContent = 'Anular'; $('p-aerr').textContent = (res && res.msg) || 'No se pudo anular.'; shakeEl($('p-aerr')); buzz(BZ_ERR); return; }
+      x.anu = S.data.today; r.p = res.p; r.r = res.r;
+      S.optRaw = ''; R.confirm = '';
+      buzz(BZ_OK);
+      showToast('Movimiento anulado', 'Pagado ' + fmt(res.p) + ' · Restante ' + fmt(res.r));
+      renderAll();
+      forceRefresh();
+    }).catch(function (err) {
+      R.busy = false; if ($('p-anular')) { $('p-anular').disabled = false; $('p-anular').textContent = 'Anular'; }
       if ($('p-aerr')) $('p-aerr').textContent = 'No supe si se anuló (' + errText(err) + '). Revisa el registro.';
       forceRefresh();
     });
@@ -3522,6 +3553,9 @@ var PAIS={US:'Estados Unidos',GB:'Reino Unido',CH:'Suiza',DE:'Alemania',FR:'Fran
       case 'payview': setPayView(v); break;
       case 'anulopen': if (!P.busy) { P.confirm = t.dataset.id; renderPay(); } break;
       case 'anulno': P.confirm = ''; renderPay(); break;
+      case 'ranulopen': if (!R.busy) { R.confirm = t.dataset.id; renderReg(); var cfm = document.querySelector('#pp-list .cfm, .cfm'); if (cfm && cfm.scrollIntoView) { try { cfm.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { cfm.scrollIntoView(); } } } break;
+      case 'ranulno': R.confirm = ''; renderReg(); break;
+      case 'ranulyes': anularReg(); break;
       case 'anulyes': anularMov(); break;
       case 'regshow': S.showAnu = !S.showAnu; renderPP(); break;
       case 'undo': undoLast(); break;
