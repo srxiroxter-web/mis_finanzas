@@ -458,6 +458,7 @@
 
     <!-- HISTÓRICO -->
     <section id="v-hist" class="hidden">
+      <div id="h-filter"></div>
       <div id="h-kpis"></div>
       <div id="h-months"></div>
       <div id="h-recur"></div>
@@ -694,7 +695,7 @@
 
   var S = {
     data: null, raw: '', view: 'resumen', mainErr: '',
-    mode: 'todo', from: '', to: '', person: 'Todos',
+    mode: 'todo', from: '', to: '', person: 'Todos', hPer: 'General',
     movF: 'todos', movN: 30,
     ppPerson: 'Todos', pSel: new Set(), ppMode: 'pend', regN: 12, showAnu: false, regOpen: {}, regQ: '', regSt: 'todos', regPay: 'todos',
     chartN: 6, chartSel: null,
@@ -786,7 +787,7 @@
     var fabw = $('fabw'); if (fabw) fabw.style.display = 'none';
     ['v-resumen', 'v-hist', 'v-inv', 'v-pat'].forEach(function (id) { var el = $(id); if (el) el.classList.add('hidden'); });
     ['rng-chips', 'per-chips', 'mv-chips', 'r-hero', 'r-pace', 'r-forecast', 'r-grid', 'r-movs', 'chart',
-     'h-kpis', 'h-months', 'h-recur', 'h-cats', 'h-top', 'hs-out', 'inv-body', 'pat-body'].forEach(function (id) { var el = $(id); if (el) el.innerHTML = ''; });
+     'h-filter', 'h-kpis', 'h-months', 'h-recur', 'h-cats', 'h-top', 'hs-out', 'inv-body', 'pat-body'].forEach(function (id) { var el = $(id); if (el) el.innerHTML = ''; });
   }
 
   /* ===================== Animaciones y Fluidez ===================== */
@@ -1049,6 +1050,7 @@
         S.data = prep(d);
         S.tmp = (S.tmp || []).filter(function (t) { return !t.saved; });
         if (S.person !== 'Todos' && S.data.persons.indexOf(S.person) < 0) S.person = 'Todos';
+        if (S.hPer !== 'General' && S.data.persons.indexOf(S.hPer) < 0) S.hPer = 'General';
         if (S.ppPerson !== 'Todos' && S.data.persons.indexOf(S.ppPerson) < 0) S.ppPerson = 'Todos';
         applyRange();
         renderAll();
@@ -1626,27 +1628,74 @@
     root.querySelector('.dn-pct').textContent = fmtP(st.base > 0 ? sg.v / st.base * 100 : 0) + '%';
   }
 
+  /* ===== Histórico: filtro General / Michael / Marcela (independiente de Resumen) ===== */
+  function hOk(r) { return S.hPer === 'General' || r.per === S.hPer; }
+  function hRows(d) { return posRows(d).filter(hOk); }
+  /* Meses calendario completos desde el primer gasto de esas filas (el mes en curso no cuenta). */
+  function monthStats(rows, today) {
+    var agg = {};
+    rows.filter(function (r) { return !!r.d && r.d <= today; }).forEach(function (r) { var k = r.d.slice(0, 7); agg[k] = (agg[k] || 0) + r.g; });
+    var keys = Object.keys(agg).sort(), curM = today.slice(0, 7), all = [];
+    if (keys.length) {
+      var maxM = keys[keys.length - 1] > curM ? keys[keys.length - 1] : curM, k = keys[0], guard = 0;
+      while (k <= maxM && guard++ < 600) { all.push(k); k = pkAdd(k, 1); }
+    }
+    var done = all.filter(function (m) { return m < curM; });
+    return { agg: agg, all: all, done: done, curM: curM, avg: done.length ? sum(done, function (m) { return agg[m] || 0; }) / done.length : 0 };
+  }
+  function hFilterHTML(d) {
+    var pl = (d.persons || []).slice().sort(function (a, b) { return (b === 'Michael') - (a === 'Michael'); });   // Michael primero
+    var ps = ['General'].concat(pl);
+    return '<div class="lbl mb-1">Ver</div><div style="margin-bottom:6px">' + ps.map(function (p) {
+      return '<button class="chip ' + (S.hPer === p ? 'on' : '') + '" data-act="hper" data-v="' + esc(p) + '">' + esc(p) + '</button>';
+    }).join('') + '</div>';
+  }
+  function hMonthCard(rows, d) {
+    var today = d.today, cm = today.slice(0, 7), pm = pkAdd(cm, -1);
+    var dayN = +today.slice(8, 10);
+    var cur = 0, prevSame = 0, prevFull = 0;
+    rows.forEach(function (r) {
+      if (!r.d) return;
+      var m = r.d.slice(0, 7), dd = +r.d.slice(8, 10);
+      if (m === cm && r.d <= today) cur += r.g;
+      else if (m === pm) { prevFull += r.g; if (dd <= dayN) prevSame += r.g; }
+    });
+    var badge = '';
+    if (prevSame > 0) {
+      var p = Math.round(Math.abs(cur - prevSame) / prevSame * 100);
+      badge = p === 0 ? '<span class="badge b-c">Igual</span>' : cur < prevSame ? '<span class="badge b-g">' + p + '% menos</span>' : '<span class="badge b-p">' + p + '% más</span>';
+    }
+    return '<div class="card"><div class="flex items-center justify-between gap-2"><span class="lbl">Este mes · ' + MES[+cm.slice(5, 7) - 1] + ' ' + cm.slice(0, 4) + '</span>' + badge + '</div>' +
+      '<div class="text-[24px] leading-tight font-semibold tabular-nums mt-0.5">' + fmt(cur) + '</div>' +
+      '<div class="lbl mt-1">hasta el ' + dayN + ' · el mes pasado a esta altura: <span class="tabular-nums">' + fmt(prevSame) + '</span></div>' +
+      '<div class="lbl">Mes pasado completo: <span class="tabular-nums">' + fmt(prevFull) + '</span></div></div>';
+  }
   function renderHist() {
     var d = S.data; if (!d || S.userRole === 'read') return;
+    $('h-filter').innerHTML = hFilterHTML(d);
 
+    var allPos = posRows(d);
     var pos = (d.historyRows || d.rows).filter(function (r) {
-      return typeof r.g === 'number' && r.g > 0;
+      return typeof r.g === 'number' && r.g > 0 && hOk(r);
     });
-    var total = typeof d.historicalTotal === 'number'
+    var gen = S.hPer === 'General';
+    var total = gen && typeof d.historicalTotal === 'number'
       ? d.historicalTotal
       : sum(pos, function (r) { return r.g; });
 
     if (!pos.length || total <= 0) {
-      $('h-kpis').innerHTML = '<div class="card"><div class="lbl">Aún no hay montos positivos registrados.</div></div>';
+      $('h-kpis').innerHTML = '<div class="card"><div class="lbl">' + (gen ? 'Aún no hay montos positivos registrados.' : 'Aún no hay gastos de ' + esc(S.hPer) + '.') + '</div></div>';
       $('h-cats').innerHTML = '';
       $('h-top').innerHTML = '';
       return;
     }
 
+    /* Tiempo de uso: desde el primer gasto de la hoja (no cambia con la persona elegida). */
     var dated = pos.filter(function (r) { return !!r.d; });
+    var datedAll = allPos.filter(function (r) { return !!r.d; });
     var months = 0, years = 0;
-    if (dated.length) {
-      var first = dated.reduce(function (a, r) { return r.d < a ? r.d : a; }, dated[0].d);
+    if (datedAll.length) {
+      var first = datedAll.reduce(function (a, r) { return r.d < a ? r.d : a; }, datedAll[0].d);
       var days = Math.max(0, (utc(d.today) - utc(first)) / 86400000);
       months = Math.max(days / 30.5, 1);
       years = months / 12;
@@ -1656,16 +1705,19 @@
       '<div class="card"><div class="lbl">Gasto total desde el inicio</div>' +
         '<div class="text-[30px] leading-tight font-semibold tabular-nums">' + cu('h-total', total) + '</div></div>';
 
-    if (d.historicalUndatedTotal > 0) {
+    if (gen && d.historicalUndatedTotal > 0) {
       kpis += '<div class="card"><div class="lbl c-warn">' +
         'Hay ' + fmt(d.historicalUndatedTotal) +
         ' en movimientos sin fecha válida. Están incluidos en el total y en el desglose por categoría, pero no se pueden ubicar por fecha.</div></div>';
     }
 
-    if (dated.length) {
+    var ms = monthStats(pos, d.today);
+    kpis += hMonthCard(pos, d);
+    if (datedAll.length) {
       kpis +=
         '<div class="grid grid-cols-2 gap-3" style="margin-bottom:12px">' +
-          '<div class="card" style="margin-bottom:0"><div class="lbl">Promedio mensual</div><div class="text-[18px] font-semibold tabular-nums mt-0.5">' + fmt(total / months) + '</div></div>' +
+          '<div class="card" style="margin-bottom:0"><div class="lbl">Promedio mensual</div><div class="text-[18px] font-semibold tabular-nums mt-0.5">' + (ms.done.length ? fmt(ms.avg) : '—') + '</div>' +
+            '<div class="lbl" style="font-size:11px;margin-top:2px">' + (ms.done.length ? 'calculado con ' + ms.done.length + (ms.done.length === 1 ? ' mes completo' : ' meses completos') : 'aún no hay un mes completo') + '</div></div>' +
           '<div class="card" style="margin-bottom:0"><div class="lbl">Promedio anual</div><div class="text-[18px] font-semibold tabular-nums mt-0.5">' + fmt(total / years) + '</div></div>' +
         '</div>' +
         '<div class="card"><div class="lbl">Tiempo de uso</div><div class="text-[18px] font-semibold mt-0.5">' + years.toFixed(2).replace('.', ',') + ' años <span class="lbl">· ' + months.toFixed(2).replace('.', ',') + ' meses</span></div></div>';
@@ -1847,19 +1899,10 @@
   function renderMonths() {
     var d = S.data; if (!d || S.userRole === 'read') return;
     var el = $('h-months');
-    var pos = posRows(d).filter(function (r) { return !!r.d && r.d <= d.today; });
+    var pos = hRows(d).filter(function (r) { return !!r.d && r.d <= d.today; });
     if (!pos.length) { el.innerHTML = ''; return; }
 
-    var agg = {};
-    pos.forEach(function (r) { var k = r.d.slice(0, 7); agg[k] = (agg[k] || 0) + r.g; });
-    var keys = Object.keys(agg).sort();
-    var curM = d.today.slice(0, 7);
-    var maxM = keys[keys.length - 1] > curM ? keys[keys.length - 1] : curM;
-    var all = [], k = keys[0], guard = 0;
-    while (k <= maxM && guard++ < 600) { all.push(k); k = pkAdd(k, 1); }
-
-    var done = all.filter(function (m) { return m < curM; });
-    var avg = done.length ? sum(done, function (m) { return agg[m] || 0; }) / done.length : 0;
+    var MS = monthStats(pos, d.today), agg = MS.agg, curM = MS.curM, all = MS.all, done = MS.done, avg = MS.avg;
 
     var list = S.mN ? all.slice(-S.mN) : all;
     var n = list.length;
@@ -1909,7 +1952,7 @@
     var d = S.data; if (!d || S.userRole === 'read') return;
     var el = $('h-recur');
     var g = {};
-    posRows(d).forEach(function (r) {
+    hRows(d).forEach(function (r) {
       var k = qNorm(r.rz);
       if (!k) return;
       var o = g[k] || (g[k] = { n: 0, sum: 0, names: {}, months: {} });
@@ -1966,8 +2009,8 @@
       return;
     }
 
-    var pos = (d.historyRows || d.rows).filter(function (r) { return typeof r.g === 'number' && r.g > 0; });
-    var histTotal = typeof d.historicalTotal === 'number' ? d.historicalTotal : sum(pos, function (r) { return r.g; });
+    var pos = (d.historyRows || d.rows).filter(function (r) { return typeof r.g === 'number' && r.g > 0 && hOk(r); });
+    var histTotal = S.hPer === 'General' && typeof d.historicalTotal === 'number' ? d.historicalTotal : sum(pos, function (r) { return r.g; });
 
     var hits = [], nRz = 0, nCat = 0;
     pos.forEach(function (r) {
@@ -3715,6 +3758,7 @@ var PAIS={US:'Estados Unidos',GB:'Reino Unido',CH:'Suiza',DE:'Alemania',FR:'Fran
       case 'regshow': S.showAnu = !S.showAnu; renderPP(); break;
       case 'undo': undoLast(); break;
       case 'toastx': hideToast(); break;
+      case 'hper': if (S.hPer !== v) { S.hPer = v; S.mSel = null; S.topN = 10; S.rN = 5; S.catsOpen = false; buzz(6); renderHist(); renderMonths(); renderRecur(); renderSearch(); } break;
       case 'mrange': S.mN = +v; S.mSel = null; renderMonths(); break;
       case 'mpoint': S.mSel = +v; renderMonths(); break;
       case 'rmore': S.pend.rec = S.rN; S.rN += 5; renderRecur(); break;
